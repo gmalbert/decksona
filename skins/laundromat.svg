@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <linearGradient id="porcelain-enamel" x2="0" y2="1">
+      <stop stop-color="#edf7e3"/><stop offset=".20" stop-color="#bfdcc6"/>
+      <stop offset=".75" stop-color="#cce7d0"/><stop offset="1" stop-color="#a7cbbb"/>
+    </linearGradient>
+    <linearGradient id="washer-chrome" x2="0" y2="1">
+      <stop stop-color="#65847f"/><stop offset=".25" stop-color="#eaf7ec"/>
+      <stop offset=".55" stop-color="#9db4ae"/><stop offset=".80" stop-color="#f6fff1"/><stop offset="1" stop-color="#6f9290"/>
+    </linearGradient>
+  </defs>
+    <rect width="1000" height="650" fill="url(#porcelain-enamel)"/>
+    <rect x="25" y="26" width="950" height="598" rx="45" fill="none" stroke="#f8fced" stroke-width="9"/>
+    <rect x="35" y="36" width="930" height="578" rx="36" fill="none" stroke="#658d7d" stroke-width="3"/>
+    <path d="M0 98H1000M0 551H1000" stroke="url(#washer-chrome)" stroke-width="15"/>
+    <path d="M0 109H1000M0 562H1000" stroke="#708d86" stroke-width="2"/>
+    <rect x="797" y="34" width="122" height="36" rx="7" fill="url(#washer-chrome)" stroke="#6b8b84" stroke-width="2"/>
+    <rect x="815" y="47" width="79" height="9" rx="4" fill="#2f554c"/>
+    <g fill="none" stroke="#f3fff0" stroke-width="3" opacity=".80">
+      <circle cx="888" cy="246" r="24"/><circle cx="925" cy="185" r="15"/><circle cx="956" cy="222" r="9"/>
+      <circle cx="146" cy="485" r="17"/><circle cx="84" cy="443" r="24"/><circle cx="53" cy="486" r="9"/>
+    </g>
+    <path d="M779 592H922M779 601H922" stroke="#507568" stroke-width="2" stroke-dasharray="5 6" opacity=".65"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

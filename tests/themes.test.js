@@ -9,8 +9,8 @@ function luminance(hex) {
   return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
 }
 function contrast(a,b) { const values=[luminance(a),luminance(b)].sort((a,b)=>b-a); return (values[0]+.05)/(values[1]+.05); }
-test('all 21 named listening rooms ship locally in both editions',()=>{
-  assert.equal(SIGNATURE_THEMES.length,21); assert.equal(THEMES.length,57);
+test('all 53 named listening rooms ship locally in both editions',()=>{
+  assert.equal(SIGNATURE_THEMES.length,53); assert.equal(THEMES.length,89);
   for(const theme of SIGNATURE_THEMES) {
     for(const prefix of ['','web/']) assert.ok(fs.existsSync(path.join(root,prefix,'skins',`${theme.id}.svg`)),theme.id);
     assert.ok(fs.readFileSync(path.join(root,'themes.css'),'utf8').includes(`data-skin="${theme.id}"`),theme.id);

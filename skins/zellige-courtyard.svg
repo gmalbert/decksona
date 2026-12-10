@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs><pattern id="tiles" width="68" height="68" patternUnits="userSpaceOnUse">
+    <path d="M34 2L44 24 66 34 44 44 34 66 24 44 2 34 24 24Z" fill="#235d82"/>
+    <path d="M0 0H19L0 19ZM68 68H49L68 49ZM68 0V19L49 0ZM0 68V49L19 68Z" fill="#c28b38"/>
+    <path d="M34 18L50 34 34 50 18 34Z" fill="#eee0af"/></pattern></defs>
+    <path d="M0 0H1000V650H0Z M96 650V119Q96 78 138 78H862Q904 78 904 119V650Z" fill="url(#tiles)" fill-rule="evenodd" opacity=".52"/>
+    <path d="M108 650V120Q108 90 140 90H860Q892 90 892 120V650" fill="none" stroke="#a87d48" stroke-width="2" opacity=".65"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

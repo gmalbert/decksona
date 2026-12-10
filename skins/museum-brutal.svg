@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><path d="M0 0H328V70H166V250H0ZM1000 650H602V570H821V442H1000Z" fill="#aeb7b9" opacity=".76"/>
+    <path d="M0 170H117V46H295M1000 517H886V602H723" fill="none" stroke="#717d86" stroke-width="3" opacity=".55"/>
+    <path d="M837 30h163v15H837ZM0 600h141v9H0Z" fill="#3e59a5" opacity=".72"/>
+    <defs><pattern id="concrete" width="29" height="31" patternUnits="userSpaceOnUse">
+    <path d="M5 3h2m13 13h3m-9 8h1" stroke="#535b5d"/></pattern></defs>
+    <path d="M0 0H1000V650H0Z" fill="url(#concrete)" opacity=".19"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

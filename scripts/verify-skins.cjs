@@ -198,7 +198,7 @@ async function main(){
   for(let i=0;i<30;i++){if(await js(`$('connection').textContent==='CONNECTED'&&!$('cover').hidden`))break;await delay(100);}
   log(JSON.stringify(await js(`({title:$('trackTitle').textContent,error:$('connectError').textContent,commands:window.fixtureCommands,skin:document.documentElement.dataset.skin})`)));
   assert.equal(await js(`$('trackTitle').textContent`),'Night Bloom');
-  assert.equal(await js(`document.querySelectorAll('.theme-card').length`),57);
+  assert.equal(await js(`document.querySelectorAll('.theme-card').length`),THEMES.length);
   // Selection only reads the other queue; transfer must be explicit.
   await js(`selectSessionPlayer('mr-plow')`);
   assert.equal(await js(`window.fixtureCommands.filter(m=>m.command==='player_queues/transfer').length`),0);
@@ -312,7 +312,7 @@ async function main(){
   };void 0;`);
   await verifyRadio({ add: 'addRadio', play: 'playMedia' }, 'durationDisplay', 'desktop');
   await js(`state.queue={active:true,state:'paused',elapsed_time:134,current_item:{duration:276}};renderProgress();$('trackMeta').textContent='After the Last Light';$('playerSelect').replaceChildren(new Option('Living Room','demo'));$('volume').disabled=false;$('volume').value=42;$('volumeValue').textContent='42';$('connectionStatus').textContent='● PREVIEW';`);
-  assert.equal(await js(`document.querySelectorAll('.theme-card').length`),57);
+  assert.equal(await js(`document.querySelectorAll('.theme-card').length`),THEMES.length);
   if(!generatePreviews) await js(`Promise.all([...document.querySelectorAll('.theme-player-preview')].map(img=>{img.loading='eager';return img.decode()}))`);
   for(const mode of ['full','compact','mini']) {
     win.setContentSize(mode==='mini'?316:mode==='compact'?660:930,mode==='mini'?620:mode==='compact'?360:740);
@@ -336,7 +336,7 @@ async function main(){
     await delay(400);
     assert.equal(await js(`document.querySelector('.theme-player-preview').naturalWidth>0`),true);
     fs.writeFileSync(path.join(out,'desktop-gallery.png'),(await win.webContents.capturePage()).toPNG());
-    console.log('Generated 57 desktop and 57 web previews from the actual player interfaces.');
+    console.log(`Generated ${THEMES.length} desktop and ${THEMES.length} web previews from the actual player interfaces.`);
   }
   fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({checks:report,libraryChecks,interactions:'picker, persistence, play/pause, shuffle, repeat, seek, volume, library search/add button and responsive widths, radio creation and playback, queue, missing art, classic reset',errors},null,2));
   console.log(`PASS: ${report.length} web theme/viewport combinations, ${libraryChecks} library layouts, desktop theme/mode combinations, and radio creation and playback in both editions. Screenshots: ${out}`);

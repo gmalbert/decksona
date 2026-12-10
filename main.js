@@ -84,7 +84,7 @@ async function command(name, args = {}) {
   if (!COMMANDS[name]) throw new Error('Unsupported command.');
   if (!settings.serverUrl || !sessionToken) throw new Error('Connect to Music Assistant first.');
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), ['artistAlbums', 'albumTracks', 'genreAlbums', 'genreTracks', 'genreArtists', 'addRadio'].includes(name) ? 30000 : 12000);
+  const timeout = setTimeout(() => controller.abort(), ['artistAlbums', 'albumTracks', 'playlistTracks', 'libraryAlbums', 'genreAlbums', 'genreTracks', 'genreArtists', 'addRadio'].includes(name) ? 30000 : 12000);
   try {
     const response = await fetch(`${settings.serverUrl}/api`, {
       method: 'POST',
@@ -128,7 +128,7 @@ app.on('before-quit', () => { quitting = true; });
 
 app.whenReady().then(() => {
   loadSettings();
-  ipcMain.handle('settings:get', () => ({ serverUrl: settings.serverUrl, playerId: settings.playerId, themeId: settings.themeId, hasToken: Boolean(sessionToken), localAudio: settings.localAudio, sendspinUrl: settings.sendspinUrl }));
+  ipcMain.handle('settings:get', () => ({ serverUrl: settings.serverUrl, playerId: settings.playerId, themeId: settings.themeId, hasToken: Boolean(sessionToken), pinMini: settings.pinMini === true, localAudio: settings.localAudio, sendspinUrl: settings.sendspinUrl }));
   ipcMain.handle('audio:config', () => ({
     enabled: settings.localAudio !== false && Boolean(settings.serverUrl && sessionToken),
     url: settings.serverUrl ? sendspinUrl(settings.serverUrl, settings.sendspinUrl) : '',
@@ -170,6 +170,29 @@ app.whenReady().then(() => {
     settings.themeId = themeId;
     saveSettings();
     return themeId;
+  });
+  ipcMain.handle('api:diagnose', async (_event, input) => {
+    const base = normalizeServerUrl(input.serverUrl);
+    const token = String(input.token || '').trim() || (base === settings.serverUrl ? sessionToken : '');
+    let response;
+    try {
+      response = await fetch(base + '/api', {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+        body: JSON.stringify({ message_id: 'diagnostics', command: COMMANDS.players, args: {} })
+      });
+    } catch { return { server: 'Could not reach the API. Check the address and network.', token: 'Untested' }; }
+    let auth = 'Enter a token to test access.';
+    if (token) {
+      if ([401, 403].includes(response.status)) auth = 'Access denied. Check the token and its permissions.';
+      else {
+        try {
+          const players = await decodeHttpResponse(response);
+          auth = Array.isArray(players) ? 'Accepted' : 'Unexpected API response';
+        } catch { auth = 'Player request failed. Verify the API address and permissions.'; }
+      }
+    }
+    return { server: 'Responded (HTTP ' + response.status + ')', token: auth };
   });
   ipcMain.handle('api:command', (_event, name, args) => command(name, args));
   const loadImage = async image => {
@@ -251,6 +274,12 @@ app.whenReady().then(() => {
   ipcMain.handle('artwork:source', (_event, url) => {
     if (typeof url === 'string' && url.startsWith('https://en.wikipedia.org/wiki/')) return shell.openExternal(url);
   });
+  ipcMain.handle('layout:pinMini', (_event, pinned) => {
+    settings.pinMini = pinned === true;
+    saveSettings();
+    playerWindow.setAlwaysOnTop(windowMode === 'mini' && settings.pinMini);
+    return settings.pinMini;
+  });
   ipcMain.handle('layout:setCompact', (_event, compact) => {
     if (!playerWindow || playerWindow.isDestroyed()) return;
     const mode = compact === 'mini' ? 'mini' : compact ? 'compact' : 'full';
@@ -261,6 +290,7 @@ app.whenReady().then(() => {
     if (mode === 'mini') playerWindow.setContentSize(316, 620);
     else if (mode === 'compact') playerWindow.setContentSize(660, 360);
     else if (expandedBounds) playerWindow.setBounds(expandedBounds);
+    playerWindow.setAlwaysOnTop(mode === 'mini' && settings.pinMini === true);
     windowMode = mode;
     return { mode, bounds: playerWindow.getBounds() };
   });

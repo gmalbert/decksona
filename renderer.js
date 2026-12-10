@@ -53,7 +53,7 @@ function buildThemePicker() {
   for (const theme of THEMES) {
     if (theme === THEMES[0] || theme === CLASSIC_THEMES[0]) {
       const heading = document.createElement('h3'); heading.className = 'theme-group-label';
-      heading.textContent = theme.signature ? 'LISTENING ROOMS · 21 SIGNATURE DESIGNS' : 'CLASSIC PALETTES · 36 ORIGINAL SKINS';
+      heading.textContent = theme.signature ? `LISTENING ROOMS · ${SIGNATURE_THEMES.length} SIGNATURE DESIGNS` : `CLASSIC PALETTES · ${CLASSIC_THEMES.length} ORIGINAL SKINS`;
       fragment.append(heading);
     }
     const button = window.DECKSONA_SKINS.createCard(document, theme, async () => {
@@ -208,6 +208,10 @@ function renderPlayer() {
   if (Number.isFinite(volume) && document.activeElement !== $('volume')) $('volume').value = volume;
   $('volumeValue').textContent = $('volume').value;
   $('volume').disabled = !state.player || volume == null;
+  DeckListening.nowLinks({ current, live, credits: creditedArtists(current), album: album(current),
+    fields: { title: $('trackTitle'), artist: $('trackArtist'), album: $('trackMeta') },
+    browse: item => { revealLibrary(); browseItem(item); }, search: searchMetadata,
+    details: (item, stream) => listening.details(item, stream) });
   renderProgress();
 }
 function renderPlayers() {
@@ -244,12 +248,14 @@ function makeRow(item, index, kind) {
   const detail = document.createElement('span'); detail.className = 'row-type'; detail.textContent = kind === 'results' ? String(item.media_type || 'track').toUpperCase() : duration(item) ? time(duration(item)) : '--:--';
   row.append(number, info, detail);
   if (kind === 'results') {
-    const browse = item.media_type === 'artist' || item.media_type === 'album' || item.media_type === 'genre';
+    const browse = ['artist', 'album', 'genre', 'playlist'].includes(item.media_type);
     if (item.media_type !== 'artist' && item.media_type !== 'genre') {
       const add = document.createElement('button'); add.className = 'row-action'; add.textContent = '+'; add.title = 'Add to queue'; add.setAttribute('aria-label', `Add ${title(item)} to queue`);
       add.addEventListener('click', event => { event.stopPropagation(); playMedia(item, 'add'); });
       add.addEventListener('dblclick', event => event.stopPropagation());
-      row.append(add);
+      const more = listening.moreButton(item);
+      more.className = 'row-action';
+      row.append(add, more);
     }
     if (browse) {
       row.classList.add('browseable');
@@ -302,7 +308,7 @@ function makeRow(item, index, kind) {
     if (item.queue_item_id === state.queue?.current_item?.queue_item_id) row.classList.add('current');
     row.addEventListener('dblclick', () => act('playIndex', { queue_id: state.playerId, index: item.queue_item_id || index }));
   }
-  row.addEventListener('keydown', event => { if (event.target === row && event.key === 'Enter' && !(kind === 'results' && ['artist', 'album'].includes(item.media_type))) row.dispatchEvent(new Event('dblclick')); });
+  row.addEventListener('keydown', event => { if (event.target === row && event.key === 'Enter' && !(kind === 'results' && ['artist', 'album', 'genre', 'playlist'].includes(item.media_type))) row.dispatchEvent(new Event('dblclick')); });
   return row;
 }
 function renderList(id, items, kind, empty) {
@@ -441,7 +447,10 @@ async function browseItem(item) {
   const listing = isArtist ? 'ALBUMS' : 'SONGS';
   message(`LOADING ${listing} · ${title(item)}`);
   try {
-    const data = await window.retro.command(isArtist ? 'artistAlbums' : 'albumTracks', { item_id: String(itemId), provider_instance_id_or_domain: provider });
+    const args = { item_id: String(itemId), provider_instance_id_or_domain: provider };
+    const data = item.media_type === 'playlist'
+      ? await DeckListening.pageItems('playlistTracks', args, libraryCommand, () => revision === searchRevision)
+      : await libraryCommand(isArtist ? 'artistAlbums' : 'albumTracks', args);
     if (revision !== searchRevision) return;
     browseHistory.push(saveBrowseState());
     genreBrowseAtRoot = false;
@@ -450,7 +459,7 @@ async function browseItem(item) {
     const mediaType = isArtist ? 'album' : 'track';
     state.results = (Array.isArray(data) ? data : []).map(entry => ({ ...entry, media_type: entry.media_type || mediaType }));
     renderBrowseNavigation();
-    renderList('results', state.results, 'results', isArtist ? 'No albums found for this artist.' : 'No songs found for this album.');
+    renderList('results', state.results, 'results', isArtist ? 'No albums found for this artist.' : 'No songs found.');
     message(`${state.results.length} ${listing}`);
   } catch (error) { if (revision === searchRevision) message(error.message, true); }
 }
@@ -498,6 +507,7 @@ async function connect() {
 
 async function init() {
   const saved = await window.retro.getSettings();
+  renderPin(saved.pinMini === true);
   applyTheme(saved.themeId);
   state.connected = Boolean(saved.serverUrl && saved.hasToken);
   state.serverUrl = saved.serverUrl;
@@ -535,6 +545,17 @@ $('artworkCredit').addEventListener('click', () => window.retro.openArtworkSourc
 $('nowPlayingArt').addEventListener('keydown', event => {
   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMini(); }
 });
+function renderPin(pinned) {
+  $('miniPin').setAttribute('aria-pressed', String(pinned));
+  $('miniPin').textContent = pinned ? 'UNPIN' : 'PIN';
+}
+$('miniPin').addEventListener('click', async () => {
+  const pin = $('miniPin');
+  pin.disabled = true;
+  try { renderPin(await window.retro.pinMini(pin.getAttribute('aria-pressed') !== 'true')); }
+  catch (error) { message(error.message, true); }
+  finally { pin.disabled = false; }
+});
 $('miniBack').addEventListener('click', toggleMini);
 for (const [button, key] of [['libraryToggle', 'library'], ['queueToggle', 'queue']]) {
   $(button).addEventListener('click', () => { layout[key] = !layout[key]; renderLayout(); });
@@ -544,6 +565,7 @@ $('settingsForm').addEventListener('submit', event => { event.preventDefault(); 
 $('searchForm').addEventListener('submit', event => { event.preventDefault(); search(); });
 if ($('radioOpen')) window.installRadioLibrary({
   command: (name, args) => window.retro.command(name, args),
+  preset: station => listening.presetEditor(station),
   play: station => playMedia(station, 'replace')
 });
 $('browseBack').addEventListener('click', () => {
@@ -595,13 +617,59 @@ $('seek').addEventListener('change', () => { seeking = false; const total = dura
 $('volume').addEventListener('input', () => { $('volumeValue').textContent = $('volume').value; });
 $('volume').addEventListener('change', () => act('volume', { player_id: state.playerId, volume_level: Number($('volume').value) }));
 document.addEventListener('keydown', event => {
-  if (event.target.matches('input,select,button') || $('settingsDialog').open || $('radioDialog')?.open) return;
+  if (event.target.matches('input,select,button') || document.querySelector('dialog[open]')) return;
   if (event.code === 'Space') { event.preventDefault(); act('playPause', { queue_id: state.playerId }); }
   if (event.shiftKey && isRadio(state.queue?.current_item)) return;
   if (event.code === 'ArrowRight') act(event.shiftKey ? 'skip' : 'next', { queue_id: state.playerId, ...(event.shiftKey ? { seconds: 10 } : {}) });
   if (event.code === 'ArrowLeft') act(event.shiftKey ? 'skip' : 'previous', { queue_id: state.playerId, ...(event.shiftKey ? { seconds: -10 } : {}) });
 });
 async function selectSessionPlayer(id) { state.playerId=id; state.queue=null;state.items=[];state.player=null;renderPlayer();renderQueue();await window.retro.selectPlayer(id);await refresh(); }
+async function libraryCommand(name, args) {
+  return window.retro.command(name, args);
+}
+function revealLibrary() {
+  if (layout.compact || layout.mini) {
+    layout.mini = layout.compact = false;
+    window.retro.setCompact(false).catch(error => message(error.message, true));
+  }
+  layout.library = true;
+  renderLayout();
+}
+async function openLibraryList(label, type, load) {
+  revealLibrary();
+  const revision = ++searchRevision;
+  message('Loading ' + label);
+  try {
+    const items = await load(() => revision === searchRevision);
+    if (revision !== searchRevision) return;
+    browseHistory.push(saveBrowseState());
+    genreBrowseAtRoot = false;
+    setSearchTypes([type]);
+    browseLabel = label;
+    state.results = items;
+    renderBrowseNavigation();
+    renderList('results', items, 'results', 'No matches found.');
+    message(items.length + ' results');
+  } catch (error) { if (revision === searchRevision) message(error.message, true); }
+}
+function searchMetadata(type, query) {
+  return openLibraryList(query, type, async () => {
+    const data = await libraryCommand('search', { search_query: query, media_types: [type], library_only: true, limit: 50 });
+    return data[type + 's'] || [];
+  });
+}
+function showShelf(rule) {
+  return openLibraryList(rule.name, 'album', async active => {
+    const albums = await DeckListening.pageItems('libraryAlbums', {}, libraryCommand, active);
+    return albums.filter(album => DeckListening.matchesShelf(album, rule));
+  });
+}
+const listening = DeckListening.install({
+  state, server: () => state.serverUrl, command: libraryCommand, select: selectSessionPlayer,
+  refresh, play: playMedia, prepareOutput: async () => {}, showShelf, notify: message
+});
+DeckListening.installDiagnostics(input => window.retro.diagnose(input), base =>
+  base.replace(/\/+$/, '') === state.serverUrl ? $('localAudioStatus').textContent : 'Connect to this server to check local audio.');
 const sessions = window.createPlayerSession({state,command:(name,args)=>window.retro.command(name,args),select:selectSessionPlayer,refresh,notify:message,formatPlayerName:player=>player.player_id===localComputerId()?'This computer · Decksona':player.name,listPlayers:()=>window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,desktopAudio?.clientId,hideOfflinePlayers)});
 setInterval(renderProgress, 1000);
 setInterval(refresh, 5000);

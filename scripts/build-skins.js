@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { SIGNATURE_THEMES } = require('../themes');
+const additionalSurfaces = require('./signature-surfaces');
 const root = path.resolve(__dirname, '..');
 const wave = (color, y, width = 3, opacity = .5) => `<path d="M-80 ${y} C180 ${y-190} 310 ${y+170} 570 ${y-30} S860 ${y-150} 1080 ${y+20}" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}"/>`;
 const circle = (x,y,r,color,width=2,opacity=.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}"/>`;
@@ -35,6 +36,7 @@ function decoration(t) {
     case 'saddle-sound': return `${[15,24].map(n=>`<rect x="${n}" y="${n}" width="${1000-2*n}" height="${650-2*n}" rx="65" fill="none" stroke="#f2c789" stroke-width="2" stroke-dasharray="${n===15?'0':'5 5'}" opacity=".65"/>`).join('')}<path d="M0 130 Q200 0 420 85 T1000 10" fill="none" stroke="#e8b777" stroke-width="3" stroke-dasharray="5 5" opacity=".6"/>`;
     case 'clockwork': return `${gear(970,70,130,'#d4ac65')}${gear(30,635,150,'#d4ac65')}${gear(865,40,60,'#d4ac65')}${wave('#bd9855',80,2,.4)}${wave('#bd9855',590,2,.4)}`;
     case 'desert-modern': return `<circle cx="880" cy="150" r="82" fill="#d98a37" opacity=".7"/><path d="M-20 640 V450 Q130 210 350 480 T1020 400 V660Z" fill="#b76042" opacity=".3"/>${wave('#f8d4b4',570,40,.6)}${wave('#b96f50',620,20,.35)}`;
+    default: return additionalSurfaces[t.id]();
   }
 }
 for (const dir of ['skins','web/skins']) fs.mkdirSync(path.join(root,dir),{recursive:true});

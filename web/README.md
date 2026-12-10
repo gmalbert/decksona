@@ -26,7 +26,9 @@ The phone must be able to reach both Home Assistant and Music Assistant on the s
 
 ## Controls and limitations
 
-The web version includes player selection, play/pause, stop, next/previous, ten-second skip, seeking, volume, shuffle, repeat, library search filters, genre browsing by artist or album, artist albums, album songs, add/play queue actions, upcoming-track reordering, and all 57 skins. Tap **SKINS** to browse the gallery. Switching the viewed player does not disconnect phone audio; **Move music…** explicitly transfers an existing queue between devices.
+Use **Presets** to save a track, album, playlist or radio station with its output and optional starting volume. **Album shelves** save genre, provider and date-added filters on this device. **Speaker group** shows outputs Music Assistant can group with the selected speaker and lets you adjust member volumes. Tap the playing title for edition and audio details, and tap the artist or album to browse. **Test connection** checks server access and the token.
+
+The web version includes player selection, play/pause, stop, next/previous, ten-second skip, seeking, volume, shuffle, repeat, library search filters, genre browsing by artist or album, artist albums, album songs, add/play queue actions, upcoming-track reordering, and all 89 skins. Tap **SKINS** to browse the gallery. Switching the viewed player does not disconnect phone audio; **Move music…** explicitly transfers an existing queue between devices.
 
 Safari requires a real tap to activate audio after opening or reloading the app. Use **Listen on this device** or **Resume device audio**. The player retains its identity and reconnects after network interruptions. **Settings → Phone audio → Turn off** releases the audio output. Disconnect also stops audio and removes the saved API token.
 
@@ -42,7 +44,7 @@ For a quick preview on the computer, run `npm run web` from the repository folde
 
 ## Updating an existing installation
 
-Copy the updated contents of `web/` over the existing `www/decksona/` files, including **`radio.js`, `audio.bundle.js`, `local-player.js`, `version.json`, `themes.css`, and the complete `skins/` and `skin-previews/` folders**. Home Assistant caches static files for 31 days, so an ordinary close/reopen may retain old HTML. Use the app’s **Reload** update notice, or open `index.html?v=radio-5` to bypass an older cached page. The manifest launches this fresh URL, and scripts and styles also have versioned URLs. Connection and skin preferences are kept on the same origin.
+Copy the updated contents of `web/` over the existing `www/decksona/` files, including **`listening.js`, `listening.css`, `radio.js`, `audio.bundle.js`, `local-player.js`, `version.json`, `themes.css`, and the complete `skins/` and `skin-previews/` folders**. Home Assistant caches static files for 31 days, so an ordinary close/reopen may retain old HTML. Use the app’s **Reload** update notice, or open `index.html?v=listening-1` to bypass an older cached page. The manifest launches this fresh URL, and scripts and styles also have versioned URLs. Connection and skin preferences are kept on the same origin.
 
 The app checks `version.json` without caching on launch and when it becomes visible. If a newer build exists, it offers **Reload**. Checking for an update does not stop audio; choosing Reload restarts the page and requires tapping to enable phone audio again. Keep the `WEB_BUILD` constant in `app.js` and `version.json` in sync when releasing future web updates, and update resource URL versions in `index.html`.
 

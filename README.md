@@ -2,7 +2,7 @@
 
 ![Decksona wordmark](assets/wordmark.svg)
 
-Decksona is its own interface, not a window around the Music Assistant frontend. It controls Music Assistant players on your network, with a main deck, queue editor, library search, transport controls, seek, shuffle, repeat, volume, and output selection. **Library** and **Queue** buttons show or hide either panel. **Compact** hides both panels and shrinks the window; **Expand** restores the full layout. **Skins** opens a visual picker with **21 signature listening rooms** and the original 36 palette/overlay combinations (57 skins total); the selection is saved locally. Signature skins include Vinyl Lounge, Liquid Chrome, Moss & Mist, Cosmic Drift, Jellybean, Porcelain, Tape Archive, Space Age Stereo, Jazz After Hours, Tidepool, Art Nouveau, Kyoto Listening Room, Stained Glass, Midnight Diner, Field Notes, Obsidian & Gold, Aurora Glass, Arcade Candy, Saddle & Sound, Clockwork, and Desert Modern. Each has its own decorative surface, artwork shape, typography, and controls. All 21 are included in both desktop and web versions.
+Decksona is its own interface, not a window around the Music Assistant frontend. It controls Music Assistant players on your network, with a main deck, queue editor, library search, transport controls, seek, shuffle, repeat, volume, and output selection. **Library** and **Queue** buttons show or hide either panel. **Compact** hides both panels and shrinks the window; **Expand** restores the full layout. **Skins** opens a visual picker with **53 signature listening rooms** and the original 36 palette/overlay combinations (89 skins total); the selection is saved locally. Signature skins range from Vinyl Lounge and Stained Glass to Subway Signal, Zellige Courtyard, and Bioluminescent. Each has its own decorative surface, artwork shape, typography, and controls. All 53 are included in both desktop and web versions.
 
 ## Run on Windows or macOS
 
@@ -80,9 +80,15 @@ Decksona is a standalone Electron project for Windows and macOS. It does not dep
 
 `themes.js`, `themes.css`, and `skins/` define the shared theme catalog, styling, and local decorative SVG surfaces. After editing these, run `npm run sync:skins` to regenerate the surfaces and synchronize the standalone `web/` copy. No external fonts, image services, or build step are needed to use the skins. Existing saved skins are preserved.
 
-Run `npm run check` for syntax, theme parity, palette contrast, and API checks. Run `npm run check:skins` for Chromium rendering and interaction checks using a simulated Music Assistant connection; no real output devices are changed. This checks all 21 skins at four web widths (320, 390, 820, and 1100 pixels), desktop full/compact/mini modes, gallery selection and reload persistence, playback command dispatch, Library/Queue, and missing artwork. Screenshots and a report are written to `output/skin-previews/`.
+Run `npm run check` for syntax, theme parity, palette contrast, and API checks. Run `npm run check:skins` for Chromium rendering and interaction checks using a simulated Music Assistant connection; no real output devices are changed. This checks all 53 signature skins at four web widths (320, 390, 820, and 1100 pixels), desktop full/compact/mini modes, gallery selection and reload persistence, playback command dispatch, Library/Queue, and missing artwork. Screenshots and a report are written to `output/skin-previews/`.
 
-The skin gallery uses screenshots of the actual player, including sample album art, track details, transport, and output controls. Run `npm run preview:skins` after changing player styling to regenerate all 57 desktop and web previews. These are bundled in `skin-previews/` and `web/skin-previews/`. Each gallery includes an expandable selected-theme preview.
+The skin gallery uses screenshots of the actual player, including sample album art, track details, transport, and output controls. Run `npm run preview:skins` after changing player styling to regenerate all 89 previews for each edition. These are bundled in `skin-previews/` and `web/skin-previews/`. Each gallery includes an expandable selected-theme preview.
+
+## Listening presets, browsing and speaker groups
+
+Use **Play next** in an item's actions to place a track, album, playlist or station ahead of the rest of the queue. **Listening presets** save a source, output and optional starting volume. **Album shelves** save genre, provider and date-added filters. **Speaker group** uses Music Assistant's reported compatibility to add or remove group members and adjust each member's volume. Tap the current track title for available edition and audio details, or tap its artist and album to browse. **Test connection** checks the server, token and the local audio status.
+
+Presets and shelves are saved in the browser or on this computer, separately for each Music Assistant server.
 
 ## Player selection and moving music
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="maple-planks" width="206" height="76" patternUnits="userSpaceOnUse">
+      <path d="M0 0H206V38H0Z" fill="#e3a862" opacity=".32"/>
+      <path d="M0 0H206M0 38H206M154 0v38M48 38v38" stroke="#9f6734" stroke-width="2" opacity=".33"/>
+      <path d="M8 15q40-8 90-3m-21 40q42 7 100-3M11 27q45-7 75-4" fill="none" stroke="#be8546" opacity=".41"/>
+    </pattern>
+  </defs>
+    <rect width="1000" height="650" fill="url(#maple-planks)"/>
+    <rect x="24" y="27" width="952" height="596" rx="13" fill="none" stroke="#264e82" stroke-width="8"/>
+    <path d="M0 228H202V422H0ZM1000 228H798V422H1000Z" fill="#487aab" opacity=".38"/>
+    <g fill="none" stroke="#284e82" stroke-width="5" opacity=".67">
+      <path d="M500 27V623M25 228H202V422H25M975 228H798V422H975"/>
+      <path d="M202 228a97 97 0 0 1 0 194M798 228a97 97 0 0 0 0 194"/>
+      <path d="M24 102h77a223 223 0 0 1 0 446H24M976 102h-77a223 223 0 0 0 0 446h77"/>
+      <circle cx="500" cy="325" r="75"/>
+    </g>
+    <path d="M77 293v64M923 293v64" stroke="#fff4d3" stroke-width="7"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

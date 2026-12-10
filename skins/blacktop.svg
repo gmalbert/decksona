@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="blacktop-grit" width="37" height="29" patternUnits="userSpaceOnUse">
+      <path d="M3 6h1m14 0h1m11 4h2M11 16h2m15 8h2M4 24h1m17-9h1" stroke="#b8c9ed" stroke-width="2" opacity=".32"/>
+    </pattern>
+    <pattern id="chain-link" width="34" height="21" patternUnits="userSpaceOnUse">
+      <path d="M-17 10.5L0 0l17 10.5L34 0l17 10.5M-17 10.5L0 21l17-10.5L34 21l17-10.5"
+        fill="none" stroke="#93b3d6" stroke-width="2" opacity=".45"/>
+    </pattern>
+  </defs>
+    <rect width="1000" height="650" fill="url(#blacktop-grit)"/>
+    <path d="M0 0H1000V106H0ZM0 559H1000V650H0Z" fill="url(#chain-link)"/>
+    <path d="M0 140H69a185 185 0 0 1 0 370H0M1000 140h-69a185 185 0 0 0 0 370h69"
+      fill="none" stroke="#bb98f5" stroke-width="9" stroke-dasharray="72 4 31 3" opacity=".54"/>
+    <path d="M0 239H132V410H0M1000 239H868V410H1000" fill="none" stroke="#89e2fc" stroke-width="5" opacity=".61"/>
+    <path d="M0 67H188L233 21H340M1000 586H819l-44 45H665" fill="none" stroke="#89e2fc" stroke-width="8"/>
+    <path d="M0 80H196l47-47h97M1000 573H811l-45 45H665" fill="none" stroke="#b58cf7" stroke-width="3"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <linearGradient id="floodlight-beam" x2="0" y2="1">
+      <stop stop-color="#c8fff0" stop-opacity=".61"/><stop offset="1" stop-color="#74e7cb" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="night-pitch" x2="0" y2="1"><stop stop-color="#132538"/><stop offset="1" stop-color="#084337"/></linearGradient>
+    <pattern id="pitch-mow" width="180" height="650" patternUnits="userSpaceOnUse">
+      <path d="M0 0H90V650H0Z" fill="#70cda4" opacity=".15"/>
+    </pattern>
+  </defs>
+    <path d="M0 0H1000V650H0Z" fill="url(#night-pitch)"/>
+    <path d="M0 51L500 426 189 510 50 58ZM1000 51L500 426 811 510 950 58Z" fill="url(#floodlight-beam)"/>
+    <rect x="28" y="160" width="944" height="451" fill="url(#pitch-mow)"/>
+    <g fill="none" stroke="#cef1de" stroke-width="4" opacity=".53">
+      <rect x="28" y="160" width="944" height="451" rx="5"/>
+      <path d="M500 160V611M28 275H174V492H28M972 275H826V492H972M28 337H77V430H28M972 337H923V430H972"/>
+      <circle cx="500" cy="383" r="81"/>
+      <path d="M174 337a55 55 0 0 1 0 93M826 337a55 55 0 0 0 0 93"/>
+    </g>
+    <path d="M23 41H163M837 41H977" stroke="#122632" stroke-width="23"/>
+    <path d="M25 40H161M839 40H975" stroke="#d8fff3" stroke-width="9" stroke-dasharray="15 5"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

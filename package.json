@@ -20,7 +20,7 @@
     "sync:skins": "node scripts/build-skins.js",
     "check:skins": "electron scripts/verify-skins.cjs",
     "preview:skins": "electron scripts/verify-skins.cjs --generate-previews",
-    "check": "node --check main.js && node --check preload.js && node --check renderer.js && node --check web/app.js && node --check web/radio.js && node --check themes.js && node --test tests/*.test.js",
+    "check": "node --check main.js && node --check preload.js && node --check renderer.js && node --check web/app.js && node --check web/radio.js && node --check web/listening.js && node --check themes.js && node --test tests/*.test.js",
     "dist:win": "electron-builder --win portable --publish never",
     "dist:win:installer": "electron-builder --win nsis",
     "dist:mac": "electron-builder --mac dmg --publish never"
@@ -45,6 +45,8 @@
       "local-audio-config.js",
       "local-player.js",
       "web/radio.js",
+      "web/listening.js",
+      "web/listening.css",
       "desktop-audio.bundle.js",
       "themes.css",
       "skins/**",

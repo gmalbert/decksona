@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const WEB_BUILD = 'radio-5';
+const WEB_BUILD = 'listening-2';
 let availableBuild = '';
 async function checkForUpdate() {
   try {
@@ -13,6 +13,8 @@ async function checkForUpdate() {
 }
 const commands = {
   players: 'players/all', queues: 'player_queues/all', items: 'player_queues/items', search: 'music/search',
+  setMembers: 'players/cmd/set_members', libraryAlbums: 'music/albums/library_items',
+  playlistTracks: 'music/playlists/playlist_tracks',
   radioStations: 'music/radios/library_items', addRadio: 'builtin/add_radio',
   playPause: 'player_queues/play_pause', stop: 'player_queues/stop', next: 'player_queues/next', previous: 'player_queues/previous',
   seek: 'player_queues/seek', skip: 'player_queues/skip', playIndex: 'player_queues/play_index', playMedia: 'player_queues/play_media',
@@ -28,12 +30,12 @@ let phoneAudioState = 'connecting';
 let phoneAudioDetail = '';
 function renderPhoneAudioStatus() {
   const local = window.DECKSONA_LOCAL_PLAYER.findLocalPlayer(state.players, phoneClientId());
-  const labels = { disabled: 'Phone audio is off. Tap to enable it.', connecting: 'Connecting phone audio… Approve the Decksona player in Music Assistant if setup is required.', ready: 'This phone is ready · speaker or headphones', reconnecting: 'Phone audio is reconnecting. Tap Resume if sound does not return.', pairing: phoneAudioDetail, error: phoneAudioDetail };
+  const labels = { disabled: 'Device audio is off. Tap to enable it.', connecting: 'Connecting device audio… Approve the Decksona player in Music Assistant if setup is required.', ready: 'This device is ready · speakers or headphones', reconnecting: 'Device audio is reconnecting. Tap Resume if sound does not return.', pairing: phoneAudioDetail, error: phoneAudioDetail };
   let text = labels[phoneAudioState] || phoneAudioDetail;
   if (phoneAudioState === 'ready') {
-    if (!local) text = 'Audio connected · waiting for Music Assistant to register this phone.';
-    else if (local.needs_setup) text = 'Phone audio needs approval in Music Assistant’s player setup.';
-    else if (local.available === false) text = 'Audio connected · Music Assistant currently reports this phone unavailable.';
+    if (!local) text = 'Audio connected · waiting for Music Assistant to register this device.';
+    else if (local.needs_setup) text = 'Device audio needs approval in Music Assistant’s player setup.';
+    else if (local.available === false) text = 'Audio connected · Music Assistant currently reports this device unavailable.';
   }
   $('phoneAudioStatus').textContent = text;
 }
@@ -81,7 +83,7 @@ function installPhoneMediaControls() {
 }
 
 async function listenOnPhone() {
-  if (!phoneAudio) { say('Phone audio could not load. Reload Decksona.', true); return; }
+  if (!phoneAudio) { say('Device audio could not load. Reload Decksona.', true); return; }
   if (!state.base || !state.token) { $('settingsOpen').click(); return; }
   try {
     // start() calls unlock() synchronously from this click, before any await.
@@ -123,7 +125,7 @@ function request(command, args = {}) {
   if (!state.socket || state.socket.readyState !== WebSocket.OPEN) return Promise.reject(new Error('Not connected to Music Assistant.'));
   const message_id = String(++state.serial);
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { state.pending.delete(message_id); reject(new Error('Music Assistant did not respond in time.')); }, [commands.artistAlbums, commands.genreArtists, commands.genreAlbums, commands.albumTracks, commands.addRadio].includes(command) ? 30000 : 15000);
+    const timer = setTimeout(() => { state.pending.delete(message_id); reject(new Error('Music Assistant did not respond in time.')); }, [commands.artistAlbums, commands.genreArtists, commands.genreAlbums, commands.albumTracks, commands.playlistTracks, commands.libraryAlbums, commands.addRadio].includes(command) ? 30000 : 15000);
     state.pending.set(message_id, { resolve, reject, timer });
     try { state.socket.send(JSON.stringify({ message_id, command, args })); }
     catch (error) { clearTimeout(timer); state.pending.delete(message_id); reject(error); }
@@ -221,9 +223,10 @@ function applyTheme(id) {
 function initSkins() {
   const select=$('skinSelect'),grid=$('themeGrid');
   for(const signature of [true,false]) {
-    const group=document.createElement('optgroup');group.label=signature?'Listening rooms · 21 signature designs':'Classic palettes · 36 original skins';
+    const themes=window.DECKSONA_THEMES.filter(theme=>Boolean(theme.signature)===signature);
+    const group=document.createElement('optgroup');group.label=signature?`Listening rooms · ${themes.length} signature designs`:`Classic palettes · ${themes.length} original skins`;
     const heading=document.createElement('h3');heading.className='theme-group-label';heading.textContent=group.label;grid.append(heading);
-    for(const theme of window.DECKSONA_THEMES||[]) if(Boolean(theme.signature)===signature) {
+    for(const theme of themes) {
       group.append(new Option(theme.name,theme.id));
       grid.append(window.DECKSONA_SKINS.createCard(document,theme,()=>applyTheme(theme.id)));
     }
@@ -303,6 +306,10 @@ function renderPlayer() {
   const repeat=q?.repeat_mode||'off'; $('repeat').textContent=`REPEAT ${repeat.toUpperCase()}`; $('repeat').classList.toggle('active',repeat!=='off');
   const vol=state.player?.volume_level; if(Number.isFinite(vol)&&document.activeElement!==$('volume'))$('volume').value=vol;
   $('volumeValue').textContent=Number.isFinite(vol)?String(vol):'--'; $('volume').disabled=!state.player||vol==null;
+  DeckListening.nowLinks({ current, live, credits: artists(current), album: albumName(current),
+    fields: { title: $('trackTitle'), artist: $('trackArtist'), album: $('trackAlbum') },
+    browse: item => { revealLibrary(); browseItem(item); }, search: searchMetadata,
+    details: (item, stream) => listening.details(item, stream) });
   renderProgress(); renderArtwork(current,window.radioArtworkUrl(live?.imageUrl,state.base));
   const next=state.items.find(item=>item.queue_item_id!==current?.queue_item_id); $('nextTitle').textContent=next?`${trackName(next)} · ${artistName(next)}`:'Queue is empty';
 }
@@ -310,10 +317,10 @@ function renderOutput() {
   renderPhoneAudioStatus();
   const select=$('playerSelect'); const old=state.playerId; select.replaceChildren(new Option(state.connected?'Select a player':'Connect to Music Assistant',''));
   const local=window.DECKSONA_LOCAL_PLAYER.findLocalPlayer(state.players,phoneClientId());
-  for(const p of window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,phoneClientId(),hideOfflinePlayers)) select.add(new Option(`${p===local?'This phone · Decksona':p.name}${p.needs_setup?' · SETUP REQUIRED':p.available===false?' · OFFLINE':''}`,p.player_id));
+  for(const p of window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,phoneClientId(),hideOfflinePlayers)) select.add(new Option(`${p===local?'This device · Decksona':p.name}${p.needs_setup?' · SETUP REQUIRED':p.available===false?' · OFFLINE':''}`,p.player_id));
   if(phonePlayerId() && !state.players.some(p=>p.player_id===phonePlayerId())) {
     const label={connecting:'connecting…',ready:'registering with server…',reconnecting:'reconnecting…',pairing:'pairing required · see Settings',error:'unavailable · see Settings'}[phoneAudioState]||'unavailable · see Settings';
-    const pending=new Option(phoneAudio?.clientId?`This phone · ${label}`:'This phone · tap Listen to enable',phonePlayerId());pending.disabled=true;select.add(pending,1);
+    const pending=new Option(phoneAudio?.clientId?`This device · ${label}`:'This device · tap Listen to enable',phonePlayerId());pending.disabled=true;select.add(pending,1);
   }
   select.value=old;
 }
@@ -326,16 +333,16 @@ function row(item,index,kind) {
   const time=document.createElement('span');time.className='row-time';time.textContent=kind==='results'?String(item.media_type||'track').toUpperCase():(seconds(item)?fmt(seconds(item)):'--:--');el.append(time);
   const buttons=document.createElement('span');buttons.className='row-buttons';
   if(kind==='results'){
-    if(item.media_type==='artist'||item.media_type==='album'||item.media_type==='genre'){
+    if(['artist', 'album', 'genre', 'playlist'].includes(item.media_type)){
       const label=item.media_type==='artist'?'Show albums':item.media_type==='genre'?'Browse genre':'Show songs';
       const open=document.createElement('button');open.className='browse-button';open.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg>';open.setAttribute('aria-label',label);open.title=label;open.addEventListener('click',()=>browseItem(item));buttons.append(open);
     }
     if(item.media_type!=='artist'&&item.media_type!=='genre'){
       const add=document.createElement('button');add.textContent='+';add.setAttribute('aria-label','Add to queue');add.addEventListener('click',()=>playMedia(item,'add'));
-      if(item.media_type==='track'){el.addEventListener('click',event=>{if(!event.target.closest('button'))playMedia(item,'replace');});el.addEventListener('dblclick',()=>playMedia(item,'replace'));}
-      buttons.append(add);
+      if(item.media_type==='track'){el.addEventListener('click',event=>{if(!event.target.closest('button'))playMedia(item,'replace');});}
+      buttons.append(add, listening.moreButton(item));
     }
-    if(item.media_type==='artist'||item.media_type==='album'||item.media_type==='genre')el.addEventListener('click',event=>{if(!event.target.closest('button'))browseItem(item)});
+    if(['artist', 'album', 'genre', 'playlist'].includes(item.media_type))el.addEventListener('click',event=>{if(!event.target.closest('button'))browseItem(item)});
   }else{
     const first=firstMovableIndex(state.queue); const locked=index<first;
     for(const [text,shift] of [['↑',-1],['↓',1]]){const button=document.createElement('button');button.textContent=text;button.disabled=locked||index+shift<first||index+shift>=state.items.length;button.setAttribute('aria-label',`Move ${text==='↑'?'up':'down'}`);button.addEventListener('click',()=>moveItem(item,shift));buttons.append(button);}
@@ -390,7 +397,11 @@ async function browseItem(item){
   if(item.media_type==='genre'){await loadGenreMode('artists',item);return;}
   const isArtist=item.media_type==='artist';const uri=item.uri?.match(/^([^:]+):\/\/[^/]+\/(.+)$/);const id=item.item_id||uri?.[2];const provider=item.provider||uri?.[1];if(!id||!provider){say('THIS RESULT HAS NO BROWSE REFERENCE',true);return;}
   const revision=++browseRevision;
-  try{const result=await request(isArtist?commands.artistAlbums:commands.albumTracks,{item_id:String(id),provider_instance_id_or_domain:provider});if(revision!==browseRevision)return;state.history.push(saveBrowseState());genreBrowseAtRoot=false;setBrowseFilters([isArtist?'album':'track']);state.browseLabel=`${trackName(item)} · ${isArtist?'ALBUMS':'SONGS'}`;state.results=(Array.isArray(result)?result:[]).map(entry=>({...entry,media_type:entry.media_type||(isArtist?'album':'track')}));browseNav();renderList('results',state.results,'results',isArtist?'No albums found.':'No songs found.');$('resultCount').textContent=`${state.results.length}`;}
+  try{const args = {item_id: String(id), provider_instance_id_or_domain: provider};
+    const result = item.media_type === 'playlist'
+      ? await DeckListening.pageItems('playlistTracks', args, libraryCommand, () => revision === browseRevision)
+      : await libraryCommand(isArtist ? 'artistAlbums' : 'albumTracks', args);
+    if(revision!==browseRevision)return;state.history.push(saveBrowseState());genreBrowseAtRoot=false;setBrowseFilters([isArtist?'album':'track']);state.browseLabel=`${trackName(item)} · ${isArtist?'ALBUMS':'SONGS'}`;state.results=(Array.isArray(result)?result:[]).map(entry=>({...entry,media_type:entry.media_type||(isArtist?'album':'track')}));browseNav();renderList('results',state.results,'results',isArtist?'No albums found.':'No songs found.');$('resultCount').textContent=`${state.results.length}`;}
   catch(error){if(revision===browseRevision)say(error.message,true);}
 }
 async function search(){
@@ -402,6 +413,12 @@ async function search(){
 }
 
 function showPage(id){document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===id));document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.page===id));if(id==='queuePage')refresh();}
+$('compactToggle').addEventListener('click',()=>{
+  const compact=document.body.classList.toggle('compact');
+  $('compactToggle').textContent=compact?'EXPAND':'COMPACT';
+  $('compactToggle').setAttribute('aria-pressed',String(compact));
+  localStorage.setItem('decksona.compact',String(compact));
+});
 document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>showPage(tab.dataset.page)));
 $('openQueue').addEventListener('click',()=>showPage('queuePage'));
 $('settingsOpen').addEventListener('click',()=>{if(state.base)$('serverUrl').value=state.base;$('token').required=!state.token;$('token').placeholder=state.token?'Saved on this device · leave blank to keep it':'Paste token';$('settingsDialog').showModal();});
@@ -425,6 +442,7 @@ window.installRadioLibrary({
     await ensureConnection();
     return request(commands[name], args);
   },
+  preset: station => listening.presetEditor(station),
   play: station => playMedia(station, 'replace')
 });
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.filter;if(state.filters.has(type))state.filters.delete(type);else state.filters.add(type);button.setAttribute('aria-pressed',String(state.filters.has(type)));search();}));
@@ -444,6 +462,8 @@ $('volume').addEventListener('change',()=>act('volume',{player_id:state.playerId
 
 function init(){
   initSkins();$('hideOfflinePlayers').checked=hideOfflinePlayers;const base=localStorage.getItem('decksona.server')||'';const token=localStorage.getItem('decksona.token')||'';
+  const compact=localStorage.getItem('decksona.compact')==='true';
+  document.body.classList.toggle('compact',compact);$('compactToggle').textContent=compact?'EXPAND':'COMPACT';$('compactToggle').setAttribute('aria-pressed',String(compact));
   $('phoneSendspinUrl').value=localStorage.getItem('decksona.sendspinUrl')||'';
   if(localStorage.getItem('decksona.phoneAudio'))$('phoneAudioStatus').textContent='Tap Listen on this device to enable audio again. Safari requires a tap after reopening.';
   state.playerId=localStorage.getItem('decksona.playerId')||'';
@@ -451,7 +471,82 @@ function init(){
   else $('settingsDialog').showModal();
 }
 async function selectSessionPlayer(id){state.playerId=id;state.queue=null;state.items=[];state.player=null;renderPlayer();renderQueue();localStorage.setItem('decksona.playerId',id);await refresh();}
-const sessions=window.createPlayerSession({state,command:(name,args)=>request(commands[name],args),select:selectSessionPlayer,refresh,notify:say,formatPlayerName:player=>player.player_id===phonePlayerId()?'This phone · Decksona':player.name,listPlayers:()=>window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,phoneClientId(),hideOfflinePlayers)});
+async function libraryCommand(name, args) {
+  await ensureConnection();
+  return request(commands[name], args);
+}
+function revealLibrary() {
+  showPage('libraryPage');
+}
+async function openLibraryList(label, type, load) {
+  revealLibrary();
+  const revision = ++browseRevision;
+  say('Loading ' + label);
+  try {
+    const items = await load(() => revision === browseRevision);
+    if (revision !== browseRevision) return;
+    state.history.push(saveBrowseState());
+    genreBrowseAtRoot = false;
+    setBrowseFilters([type]);
+    state.browseLabel = label;
+    state.results = items;
+    browseNav();
+    renderList('results', items, 'results', 'No matches found.');
+    $('resultCount').textContent = String(items.length);
+    say(items.length + ' results');
+  } catch (error) { if (revision === browseRevision) say(error.message, true); }
+}
+function searchMetadata(type, query) {
+  return openLibraryList(query, type, async () => {
+    const data = await libraryCommand('search', { search_query: query, media_types: [type], library_only: true, limit: 50 });
+    return data[type + 's'] || [];
+  });
+}
+function showShelf(rule) {
+  return openLibraryList(rule.name, 'album', async active => {
+    const albums = await DeckListening.pageItems('libraryAlbums', {}, libraryCommand, active);
+    return albums.filter(album => DeckListening.matchesShelf(album, rule));
+  });
+}
+const listening = DeckListening.install({
+  state, server: () => state.base, command: libraryCommand, select: selectSessionPlayer,
+  refresh, play: playMedia, prepareOutput: async id => {
+    if (id !== phonePlayerId()) return;
+    if (!phoneAudio?.clientId) throw new Error('Tap Listen on this device to enable device audio first.');
+    await phoneAudio.unlock();
+  }, showShelf, notify: say,
+  formatPlayerName: player => player.player_id === phonePlayerId() ? 'Decksona · Device' : player.name || player.player_id
+});
+function diagnoseWeb(input) {
+  const base = normalizeBase(input.serverUrl);
+  const token = input.token || (base === state.base ? state.token : '');
+  return new Promise(resolve => {
+    const socket = new WebSocket(socketUrl(base));
+    let reached = false, done = false;
+    function finish(auth) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      socket.close();
+      resolve({server: reached ? 'WebSocket connected' : 'Could not reach the server. Check the address and network.', token: auth});
+    }
+    const timer = setTimeout(() => finish(reached ? 'No authentication response' : 'Untested'), 8000);
+    socket.onopen = () => {
+      reached = true;
+      if (!token) { finish('Enter a token to test access.'); return; }
+      socket.send(JSON.stringify({message_id: 'diagnostics', command: 'auth', args: {token}}));
+    };
+    socket.onmessage = event => {
+      let reply;
+      try { reply = JSON.parse(event.data); } catch { return; }
+      if (reply.message_id === 'diagnostics') finish(reply.error || 'error_code' in reply ? 'Access denied. Check the token.' : 'Accepted');
+    };
+    socket.onerror = socket.onclose = () => finish(reached ? 'Connection closed before authentication completed.' : 'Untested');
+  });
+}
+DeckListening.installDiagnostics(diagnoseWeb, base => normalizeBase(base) === state.base
+  ? $('phoneAudioStatus').textContent : 'Connect to this server to check device audio.');
+const sessions=window.createPlayerSession({state,command:(name,args)=>request(commands[name],args),select:selectSessionPlayer,refresh,notify:say,formatPlayerName:player=>player.player_id===phonePlayerId()?'This device · Decksona':player.name,listPlayers:()=>window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,phoneClientId(),hideOfflinePlayers)});
 setInterval(renderProgress,1000);setInterval(()=>{if(!document.hidden)refresh();},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate();});

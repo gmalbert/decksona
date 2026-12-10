@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="whiteboard-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 28V0H28" fill="none" stroke="#698da8" opacity=".28"/>
+    </pattern>
+    <marker id="play-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4 0 8" fill="none" stroke="#a64642" stroke-width="1.5"/>
+    </marker>
+  </defs>
+    <rect width="1000" height="650" fill="url(#whiteboard-grid)"/>
+    <path d="M0 0H1000V35H0ZM0 611H1000V650H0Z" fill="#26486e"/>
+    <path d="M0 44H1000M0 603H1000" stroke="#6d9bb4" stroke-width="4"/>
+    <g fill="none" stroke="#a64642" stroke-width="4" stroke-linecap="round" opacity=".7" marker-end="url(#play-arrow)">
+      <path d="M68 520Q64 465 111 448L185 416"/>
+      <path d="M751 90H817Q856 90 872 137L894 188"/>
+      <path d="M907 493q-43-61-112-65l-56 1" stroke-dasharray="10 6"/>
+    </g>
+    <g fill="none" stroke="#335f86" stroke-width="5" stroke-linecap="round" opacity=".69">
+      <circle cx="68" cy="520" r="15"/><circle cx="751" cy="90" r="15"/><circle cx="907" cy="493" r="15"/>
+      <path d="M41 562l23 24m0-24-23 24M113 552l23 24m0-24-23 24M872 72l23 24m0-24-23 24
+               M925 87l23 24m0-24-23 24M920 557l23 24m0-24-23 24"/>
+    </g><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

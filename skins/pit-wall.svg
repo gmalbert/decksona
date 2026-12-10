@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="pit-carbon" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0 0h8v8H0zM8 8h8v8H8z" fill="#080b13"/>
+      <path d="M0 7h8M8 15h8" stroke="#818db1" opacity=".55"/>
+    </pattern>
+    <pattern id="pit-checker" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 0h14v14H0zM14 14h14v14H14z" fill="#c7d0e1"/>
+    </pattern>
+    <linearGradient id="pit-fascia"><stop stop-color="#55287d"/><stop offset="1" stop-color="#15182c"/></linearGradient>
+  </defs>
+    <rect width="1000" height="650" fill="url(#pit-carbon)" opacity=".58"/>
+    <path d="M0 0H604L487 73H181L106 149H0ZM1000 650H396L513 577H819L894 501H1000Z" fill="url(#pit-fascia)"/>
+    <path d="M0 150H106L182 74H487L605 0M1000 500H894L818 576H513L395 650" fill="none" stroke="#d88cf8" stroke-width="7"/>
+    <path d="M0 119H92L165 46H368M1000 532H909L837 605H635" fill="none" stroke="#bafb71" stroke-width="9"/>
+    <path d="M0 22H140L103 59H0ZM1000 628H860L897 591H1000Z" fill="url(#pit-checker)" opacity=".45"/>
+    <path d="M1000 112H902L829 185H721M0 538H98L171 465H279" fill="none" stroke="#9e76d7" stroke-width="2" stroke-dasharray="7 5" opacity=".8"/>
+    <g fill="none" stroke="#956cb9" stroke-width="5" opacity=".65" transform="translate(790 296)">
+      <path d="M0 68L34 21Q48 2 77 9L126 19Q147 23 146 42L137 71Q133 83 117 84H95L67 117Q55 132 36 125L10 114Q-16 104 0 68Z"/>
+      <path d="M2 63L16 75" stroke="#bafb71" stroke-width="8"/>
+    </g><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>
