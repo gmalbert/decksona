@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const WEB_BUILD = 'listening-2';
+const WEB_BUILD = 'signature-56';
 let availableBuild = '';
 async function checkForUpdate() {
   try {

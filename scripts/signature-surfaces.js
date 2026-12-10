@@ -346,4 +346,77 @@ module.exports = {
       <circle cx="146" cy="485" r="17"/><circle cx="84" cy="443" r="24"/><circle cx="53" cy="486" r="9"/>
     </g>
     <path d="M779 592H922M779 601H922" stroke="#507568" stroke-width="2" stroke-dasharray="5 6" opacity=".65"/>`,
+  'ski-patrol': () => `<defs>
+    <linearGradient id="ski-enamel" x2="0" y2="1">
+      <stop stop-color="#bf5247"/><stop offset=".48" stop-color="#96372f"/><stop offset="1" stop-color="#672827"/>
+    </linearGradient>
+    <g id="lift-chair">
+      <path d="M0 0v18l10 8v19H-11V29M-12 37h24" fill="none" stroke="#295b8a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-11 45v5m21-5v5" stroke="#295b8a" stroke-width="3"/>
+    </g>
+  </defs>
+    <path d="M-25 360L159 193l61 54L395 84l151 141 56-44 110 102 95-75 218 142v300H-25Z" fill="#99becd" opacity=".39"/>
+    <path d="M-25 486L147 360l127 27 129-102 113 148 72-76 100 35 158-157 180 162v253H-25Z" fill="#c6d7d1" opacity=".62"/>
+    <path d="M0 0H1000V88H0ZM0 565H1000V650H0Z" fill="url(#ski-enamel)"/>
+    <path d="M0 28H1000M0 613H1000" stroke="#f8e8c4" stroke-width="10"/>
+    <path d="M0 93H1000M0 558H1000" stroke="#3a6490" stroke-width="5"/>
+    <path d="M0 495q136-94 259-44t271 18 254-44 216-49M0 513q136-94 259-44t271 18 254-44 216-49
+             M0 533q136-94 259-44t271 18 254-44 216-49M0 553q136-94 259-44t271 18 254-44 216-49"
+      fill="none" stroke="#487791" stroke-width="2" opacity=".35"/>
+    <path d="M30 493L216 410 449 368 622 271 971 137" fill="none" stroke="#f7f2db" stroke-width="11" opacity=".71"/>
+    <path d="M30 493L216 410 449 368 622 271 971 137" fill="none" stroke="#34689e" stroke-width="4" opacity=".69"/>
+    <g opacity=".68">
+      <use href="#lift-chair" x="142" y="444"/><use href="#lift-chair" x="446" y="368"/>
+      <use href="#lift-chair" x="681" y="248"/><use href="#lift-chair" x="897" y="165"/>
+    </g>
+    <path d="M24 119v-17h27m925 17v-17h-27M24 531v17h27m925-17v17h-27" stroke="#9b3f39" fill="none" stroke-width="4"/>`,
+  'pinball-backglass': () => `<defs>
+    <linearGradient id="pinball-chrome" x2="0" y2="1">
+      <stop stop-color="#6873af"/><stop offset=".27" stop-color="#f8e6ff"/><stop offset=".50" stop-color="#67538c"/>
+      <stop offset=".78" stop-color="#e6c9ff"/><stop offset="1" stop-color="#615b9f"/>
+    </linearGradient>
+    <radialGradient id="pinball-blue"><stop stop-color="#4d6bd3" stop-opacity=".8"/><stop offset="1" stop-color="#4d6bd3" stop-opacity="0"/></radialGradient>
+    <pattern id="pinball-spark" width="97" height="87" patternUnits="userSpaceOnUse">
+      <path d="M31 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3ZM78 62l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#e3a9ff" opacity=".42"/>
+      <circle cx="48" cy="57" r="2" fill="#94d4ff" opacity=".58"/>
+    </pattern>
+  </defs>
+    <ellipse cx="186" cy="295" rx="404" ry="325" fill="url(#pinball-blue)"/>
+    <ellipse cx="1007" cy="333" rx="420" ry="360" fill="url(#pinball-blue)"/>
+    <rect width="1000" height="650" fill="url(#pinball-spark)"/>
+    <path d="M0 0H330L233 102H117L0 196ZM1000 650H670l97-102h116l117-94Z" fill="#981d72" opacity=".79"/>
+    <path d="M0 166L108 77H224L304 0M1000 484l-108 89H776l-80 77" fill="none" stroke="#ff88ce" stroke-width="12"/>
+    <path d="M0 124l99-77h111l51-47M1000 526l-99 77H790l-51 47" fill="none" stroke="#84cfff" stroke-width="4"/>
+    <path d="M22 611V187Q22 164 43 151L134 78Q146 69 161 69H251M978 39v424q0 23-21 36l-91 73q-12 9-27 9h-90"
+      fill="none" stroke="url(#pinball-chrome)" stroke-width="10"/>
+    <g fill="none" stroke="#ffc77a" opacity=".60">
+      <circle cx="867" cy="186" r="48" stroke-width="4"/><circle cx="867" cy="186" r="34" stroke-dasharray="6 5" stroke-width="3"/>
+      <circle cx="744" cy="109" r="27" stroke-width="3"/><circle cx="899" cy="291" r="29" stroke-width="3"/>
+    </g>
+    <path d="M85 548l108 43q14 6 8 20t-21 9L72 577q-15-6-10-20t23-9Zm322 61q-5-14 9-20l105-43q14-5 20 9t-9 20l-106 43q-14 5-19-9Z"
+      fill="#e998de" stroke="#ffdafa" stroke-width="3" opacity=".78"/>`,
+  'baseball-scorebook': () => `<defs>
+    <pattern id="scorebook-grid" width="116" height="99" patternUnits="userSpaceOnUse">
+      <path d="M0 0H116V99H0Z" fill="none" stroke="#718b73" stroke-width="2" opacity=".63"/>
+      <path d="M0 18H116M105 0V99" fill="none" stroke="#8c9b7a" opacity=".48"/>
+      <path d="M58 24l28 29-28 31-28-31Z" fill="none" stroke="#718b73" stroke-width="2" opacity=".47"/>
+      <path d="M58 24v7m28 22h-7M58 84v-7m-28-24h7" stroke="#718b73" opacity=".52"/>
+    </pattern>
+    <linearGradient id="clipboard-clip" x2="0" y2="1">
+      <stop stop-color="#daa76e"/><stop offset=".42" stop-color="#a8784b"/>
+      <stop offset=".63" stop-color="#f0c285"/><stop offset="1" stop-color="#805b3c"/>
+    </linearGradient>
+  </defs>
+    <rect x="18" y="25" width="964" height="600" rx="13" fill="#a18057" stroke="#735e44" stroke-width="4" opacity=".58"/>
+    <path d="M46 40H953V604H46Z" fill="#f2e6c6" stroke="#877b58" stroke-width="3"/>
+    <rect x="60" y="84" width="880" height="504" fill="url(#scorebook-grid)"/>
+    <path d="M47 84H953M47 587H953" stroke="#355d45" stroke-width="5" opacity=".81"/>
+    <path d="M419 25h162l-6 44H425Z" fill="url(#clipboard-clip)" stroke="#72583c" stroke-width="3"/>
+    <path d="M458 44h84" stroke="#6c553a" stroke-width="5" stroke-linecap="round"/>
+    <g fill="none" stroke="#894237" stroke-width="4" stroke-linecap="round" opacity=".65">
+      <path d="M789 244l15 16 27-37m-43 39q24 8 52-7"/>
+      <path d="M127 461q18-31 42-14 20 14-2 34-31 17-45-7-6-15 7-26"/>
+      <path d="M827 511l59-13m-64 19l71-14"/>
+    </g>
+    <path d="M65 45v551M934 45v551" stroke="#a75242" stroke-width="2" opacity=".54"/>`,
 };

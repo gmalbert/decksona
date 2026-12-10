@@ -78,7 +78,10 @@ const SIGNATURE_THEMES = [
   ['blacktop', 'Blacktop', 'Night asphalt, chalk arcs & electric-blue park lights', '#181b27', '#2a2c3a', '#151725', '#d9f9ff', '#95eaff', '#767da4', '#f6f3ff', '#ccc6df', 'dark', '2px 18px 3px 11px', 'ui-monospace, monospace'],
   ['bowling-alley', 'Bowling Alley', 'Varnished lanes, red aiming arrows & a black bowling-ball seek knob', '#dac3a2', '#f4d9a8', '#ffebc9', '#642622', '#8d2c29', '#9d744c', '#382a21', '#5f4634', 'light', '24px 24px 8px 8px', 'Georgia, serif'],
   ['weather-radar', 'Weather Radar', 'Navy radar console, range rings & green, amber and red storm echoes', '#0b1b2b', '#142d43', '#0d2032', '#c5ffe0', '#83eda9', '#5d8e9b', '#e5f9ed', '#b2d5cb', 'dark', '50%', 'ui-monospace, monospace'],
-  ['laundromat', 'Laundromat', 'Seafoam enamel, chrome porthole & a red cycle timer', '#b8d3c4', '#d6ebd9', '#f5fae8', '#1c503f', '#8f332e', '#7a9e8b', '#244638', '#426353', 'light', '50%', 'ui-monospace, monospace']
+  ['laundromat', 'Laundromat', 'Seafoam enamel, chrome porthole & a red cycle timer', '#b8d3c4', '#d6ebd9', '#f5fae8', '#1c503f', '#8f332e', '#7a9e8b', '#244638', '#426353', 'light', '50%', 'ui-monospace, monospace'],
+  ['ski-patrol', 'Ski Patrol', 'Rescue-red enamel, alpine contours & a cobalt chairlift route', '#c6d6d9', '#e4ebe3', '#faede1', '#254563', '#943534', '#8d9b99', '#2d414a', '#475c63', 'light', '19px 19px 6px 6px', 'ui-monospace, monospace'],
+  ['pinball-backglass', 'Pinball Backglass', 'Hot-pink cabinet trim, chrome rails & luminous bumper keys', '#180f32', '#302050', '#1d123c', '#f5dcff', '#ffd26f', '#a27ac2', '#fff0ff', '#dcc9ee', 'dark', '7px 23px 7px 23px', 'system-ui, sans-serif'],
+  ['baseball-scorebook', 'Baseball Scorebook', 'Cream scorecard stock, penciled diamonds & red grease-pencil marks', '#c7bb98', '#eee3c6', '#fbf3da', '#294c39', '#8c372d', '#978866', '#373c2d', '#565b46', 'light', '4px', 'Georgia, serif']
 ].map(([id, name, description, background, panel, screen, accent, secondary, border, text, muted, mode, artRadius, font]) => Object.freeze({
   id, name, description, background, panel, screen, accent, secondary, border, text, muted, mode, artRadius, font, pattern: 'signature', signature: true
 }));

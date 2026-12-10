@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="scorebook-grid" width="116" height="99" patternUnits="userSpaceOnUse">
+      <path d="M0 0H116V99H0Z" fill="none" stroke="#718b73" stroke-width="2" opacity=".63"/>
+      <path d="M0 18H116M105 0V99" fill="none" stroke="#8c9b7a" opacity=".48"/>
+      <path d="M58 24l28 29-28 31-28-31Z" fill="none" stroke="#718b73" stroke-width="2" opacity=".47"/>
+      <path d="M58 24v7m28 22h-7M58 84v-7m-28-24h7" stroke="#718b73" opacity=".52"/>
+    </pattern>
+    <linearGradient id="clipboard-clip" x2="0" y2="1">
+      <stop stop-color="#daa76e"/><stop offset=".42" stop-color="#a8784b"/>
+      <stop offset=".63" stop-color="#f0c285"/><stop offset="1" stop-color="#805b3c"/>
+    </linearGradient>
+  </defs>
+    <rect x="18" y="25" width="964" height="600" rx="13" fill="#a18057" stroke="#735e44" stroke-width="4" opacity=".58"/>
+    <path d="M46 40H953V604H46Z" fill="#f2e6c6" stroke="#877b58" stroke-width="3"/>
+    <rect x="60" y="84" width="880" height="504" fill="url(#scorebook-grid)"/>
+    <path d="M47 84H953M47 587H953" stroke="#355d45" stroke-width="5" opacity=".81"/>
+    <path d="M419 25h162l-6 44H425Z" fill="url(#clipboard-clip)" stroke="#72583c" stroke-width="3"/>
+    <path d="M458 44h84" stroke="#6c553a" stroke-width="5" stroke-linecap="round"/>
+    <g fill="none" stroke="#894237" stroke-width="4" stroke-linecap="round" opacity=".65">
+      <path d="M789 244l15 16 27-37m-43 39q24 8 52-7"/>
+      <path d="M127 461q18-31 42-14 20 14-2 34-31 17-45-7-6-15 7-26"/>
+      <path d="M827 511l59-13m-64 19l71-14"/>
+    </g>
+    <path d="M65 45v551M934 45v551" stroke="#a75242" stroke-width="2" opacity=".54"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

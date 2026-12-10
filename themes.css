@@ -120,6 +120,19 @@ html[data-skin="laundromat"] {
   --play-ink:#fff9ed;
 }
 
+html[data-skin="ski-patrol"] {
+  --surface-art:url('skins/ski-patrol.svg'); --surface-radius:18px 18px 10px 10px; --button-radius:5px;
+  --art-ring:0 0 0 4px #fbefd5,0 0 0 7px #a0423b,0 0 0 9px #51789a;
+}
+html[data-skin="pinball-backglass"] {
+  --surface-art:url('skins/pinball-backglass.svg'); --surface-radius:27px 11px; --button-radius:9px;
+  --art-ring:0 0 0 4px #231846,0 0 0 6px #f1bff7,0 0 0 9px #7355a2,0 0 24px #f67bd266;
+}
+html[data-skin="baseball-scorebook"] {
+  --surface-art:url('skins/baseball-scorebook.svg'); --surface-radius:12px; --button-radius:4px;
+  --art-ring:0 0 0 4px #faf0d0,0 0 0 6px #46674c,4px 6px #b39261;
+}
+
 /* Complete foreground coverage is important for paper, enamel and ceramic skins. */
 html[data-skin]:not([data-skin=""]) body { color:var(--text); background:radial-gradient(ellipse at 25% 0%,var(--skin-panel),var(--skin-background) 80%); }
 html[data-skin]:not([data-skin=""]) :is(.shell,.topbar,.tabbar) { background:var(--skin-background); color:var(--text); }
@@ -508,6 +521,85 @@ html[data-skin="laundromat"] .transport #playPause {
   color:#fff9ed;
   border-color:#873a32;
 }
+
+/* Carry the trail markers, pinball inserts and scorebook ink into playback. */
+html[data-skin="ski-patrol"][data-edition] :is(.player-card>.eyebrow,.deck-top)>span {
+  background:#7d2c2c;
+  color:#fff3d7;
+  border-radius:3px;
+}
+html[data-skin="ski-patrol"] .track-title {
+  padding:4px 8px;
+  background:#fbf1dc;
+  border-left:5px solid #9a3933;
+}
+html[data-skin="ski-patrol"] :is(.deck,.player-card) .transport button {
+  background:linear-gradient(#446eaa,#284a7a);
+  color:#fff6dc;
+  border-color:#54789a;
+  box-shadow:inset 0 1px #dce8f588,0 3px #25426455;
+}
+html[data-skin="ski-patrol"] .transport #playPause { background:linear-gradient(#b64a40,#84302f); color:#fff5de; border-color:#782c2c; }
+html[data-skin="ski-patrol"] #seek { --lift-track:repeating-linear-gradient(90deg,#39679a 0 8%,#d3e0e5 8% 10%); }
+html[data-skin="ski-patrol"] #seek::-webkit-slider-runnable-track { background:var(--lift-track); }
+html[data-skin="ski-patrol"] #seek::-moz-range-track { background:var(--lift-track); }
+
+html[data-skin="pinball-backglass"][data-edition] :is(.player-card>.eyebrow,.deck-top)>span {
+  background:#421c63;
+  color:#fce1ff;
+  border:1px solid #c27bd3;
+}
+html[data-skin="pinball-backglass"] .track-title {
+  padding:4px 8px;
+  background:#22133e;
+  border-bottom:2px solid #f38adb;
+  text-shadow:0 0 13px #ea85d890;
+}
+html[data-skin="pinball-backglass"] :is(.deck,.player-card) .transport button {
+  background:linear-gradient(#6351a3,#3b2b76 69%);
+  color:#ffedfc;
+  border-color:#bd98e9;
+  box-shadow:inset 0 1px #f1d0f899,0 0 9px #ad82e463;
+}
+html[data-skin="pinball-backglass"] .transport :is(#stop,[data-command="stop"]) {
+  background:linear-gradient(#a73586,#66245e);
+  border-color:#f08bd2;
+}
+html[data-skin="pinball-backglass"] .transport #playPause {
+  color:#3f1733;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 44% 34%,#fff9d6,#ffd371 63%,#e79255);
+  border:2px solid #ffc482;
+  box-shadow:inset 0 0 0 2px #ff9b59,0 0 15px #ffb865bb;
+}
+html[data-skin="pinball-backglass"] #seek {
+  --pinball-track:repeating-linear-gradient(90deg,#ee8ace 0 7%,#9267e3 7% 9%,#ffd483 9% 10%);
+}
+html[data-skin="pinball-backglass"] #seek::-webkit-slider-runnable-track { background:var(--pinball-track); }
+html[data-skin="pinball-backglass"] #seek::-moz-range-track { background:var(--pinball-track); }
+
+html[data-skin="baseball-scorebook"][data-edition] :is(.player-card>.eyebrow,.deck-top)>span {
+  background:#2c4e3b;
+  color:#f6efd4;
+  border-radius:3px;
+}
+html[data-skin="baseball-scorebook"] .track-title {
+  padding:4px 8px;
+  border-bottom:2px solid #a55242;
+  background:#f7eccb;
+}
+html[data-skin="baseball-scorebook"] :is(.deck,.player-card) .transport button {
+  background:linear-gradient(#577b5f,#2e503d);
+  color:#fff4d5;
+  border-color:#43634d;
+}
+html[data-skin="baseball-scorebook"] .transport #playPause {
+  background:#8c372d;
+  color:#fff5db;
+  border-color:#752c25;
+}
+html[data-skin="baseball-scorebook"] #seek::-webkit-slider-thumb { background:#9b4237; border-radius:2px; transform:rotate(-10deg); }
+html[data-skin="baseball-scorebook"] #seek::-moz-range-thumb { background:#9b4237; border-radius:2px; transform:rotate(-10deg); }
 
 /* Preview cards use the same local surfaces as the actual player. */
 .themes-dialog { width:min(960px,calc(100vw - 24px)); max-height:88dvh; overflow-y:auto; padding:20px; background:var(--skin-panel,var(--panel)); color:var(--text,#e2eaea); }

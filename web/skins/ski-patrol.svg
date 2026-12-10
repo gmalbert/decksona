@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <linearGradient id="ski-enamel" x2="0" y2="1">
+      <stop stop-color="#bf5247"/><stop offset=".48" stop-color="#96372f"/><stop offset="1" stop-color="#672827"/>
+    </linearGradient>
+    <g id="lift-chair">
+      <path d="M0 0v18l10 8v19H-11V29M-12 37h24" fill="none" stroke="#295b8a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-11 45v5m21-5v5" stroke="#295b8a" stroke-width="3"/>
+    </g>
+  </defs>
+    <path d="M-25 360L159 193l61 54L395 84l151 141 56-44 110 102 95-75 218 142v300H-25Z" fill="#99becd" opacity=".39"/>
+    <path d="M-25 486L147 360l127 27 129-102 113 148 72-76 100 35 158-157 180 162v253H-25Z" fill="#c6d7d1" opacity=".62"/>
+    <path d="M0 0H1000V88H0ZM0 565H1000V650H0Z" fill="url(#ski-enamel)"/>
+    <path d="M0 28H1000M0 613H1000" stroke="#f8e8c4" stroke-width="10"/>
+    <path d="M0 93H1000M0 558H1000" stroke="#3a6490" stroke-width="5"/>
+    <path d="M0 495q136-94 259-44t271 18 254-44 216-49M0 513q136-94 259-44t271 18 254-44 216-49
+             M0 533q136-94 259-44t271 18 254-44 216-49M0 553q136-94 259-44t271 18 254-44 216-49"
+      fill="none" stroke="#487791" stroke-width="2" opacity=".35"/>
+    <path d="M30 493L216 410 449 368 622 271 971 137" fill="none" stroke="#f7f2db" stroke-width="11" opacity=".71"/>
+    <path d="M30 493L216 410 449 368 622 271 971 137" fill="none" stroke="#34689e" stroke-width="4" opacity=".69"/>
+    <g opacity=".68">
+      <use href="#lift-chair" x="142" y="444"/><use href="#lift-chair" x="446" y="368"/>
+      <use href="#lift-chair" x="681" y="248"/><use href="#lift-chair" x="897" y="165"/>
+    </g>
+    <path d="M24 119v-17h27m925 17v-17h-27M24 531v17h27m925-17v17h-27" stroke="#9b3f39" fill="none" stroke-width="4"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>
