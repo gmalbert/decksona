@@ -77,7 +77,7 @@ async function main(){
   win.webContents.debugger.on('message',(_event,method,params)=>{
     if(method==='Fetch.requestPaused') win.webContents.debugger.sendCommand('Fetch.fulfillRequest',{requestId:params.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'image/svg+xml'}],body:Buffer.from(cover).toString('base64')}).catch(e=>errors.push(e.message));
   });
-  const js=source=>win.webContents.executeJavaScript(source,true);
+  const js=source=>win.webContents.executeJavaScript(/\bawait\s/.test(source)?`(async()=>{${source}})()`:source,true);
   async function verifyRadio(commands, durationId, edition) {
     const station = { name: 'Record player', url: 'http://192.168.1.50:8000/vinyl' };
     const pending = async condition => {
@@ -108,6 +108,20 @@ async function main(){
       queue_id: 'living-room', media: 'library://radio/1', option: 'replace'
     });
     assert.deepEqual(await js(`(()=>{const original=state.queue;state.queue={active:true,current_item:{media_item:{media_type:'radio',duration:86400}}};renderProgress();const live=$('${durationId}').textContent;const disabled=$('seek').disabled;state.queue=original;renderProgress();return {live,disabled};})()`), { live: 'LIVE', disabled: true });
+    if (edition === 'desktop') {
+      assert.deepEqual(await js(`(()=>{
+        const original=state.queue;
+        state.queue={active:true,current_item:{media_item:{media_type:'radio'}}};
+        renderProgress();
+        const visible=selector=>document.querySelector(selector).getClientRects().length>0;
+        const full=[visible('#durationDisplay'),visible('.duration-block small'),visible('.seek-row')];
+        layout.mini=true; renderLayout();
+        const mini=[visible('.mini-live'),visible('#seek'),visible('#seekPercent')];
+        layout.mini=false; renderLayout();
+        state.queue=original; renderProgress();
+        return {full,mini};
+      })()`), {full:[true,false,false],mini:[true,false,false]});
+    }
 
     const albumId = edition === 'web' ? 'trackAlbum' : 'trackMeta';
     const updates = await js(`(()=>{
@@ -149,7 +163,7 @@ async function main(){
     const coverId = edition === 'web' ? 'cover' : 'nowPlayingArt';
     await delay(60);
     await pending('!state.refreshing');
-    const artUpdates = await js(`(async ()=>{
+    const artUpdates = await js(`return await (async ()=>{
       const savedQueue=state.queue, savedPlayer=state.player;
       const base='http://127.0.0.1:${port}';
       const img=$('${coverId}');
@@ -255,7 +269,7 @@ async function main(){
   const sent=await js(`window.fixtureCommands.map(m=>m.command)`);
   for(const command of ['player_queues/play_pause','player_queues/shuffle','player_queues/repeat','player_queues/seek','players/cmd/volume_set'])assert.ok(sent.includes(command),command);
   await js(`document.querySelector('[data-page="libraryPage"]').click();$('searchInput').value='Night';$('searchForm').requestSubmit();`);await delay(100);
-  assert.equal(await js(`$('results').querySelector('.row-name').textContent`),'Night Bloom');
+  assert.equal(await js(`$('results').querySelector('.music-card-copy strong').textContent`),'Night Bloom');
   // The library has different intrinsic-width constraints than the player.
   // Exercise it explicitly with long metadata and both one- and two-button rows.
   await js(`
@@ -264,8 +278,9 @@ async function main(){
       {name:'Coming Home — Deluxe Edition with bonus recordings',artists:[{name:'Leon Bridges'}],media_type:'album',uri:'demo://album/one'},
       {name:'Leon Bridges and the extended artist name for a narrow screen',media_type:'artist',uri:'demo://artist/one'}
     ];
-    state.browseLabel='Coming Home · SONGS';state.history=[{items:[],label:''}];browseNav();
-    renderList('results',state.results,'results','');
+    window.responsiveLibraryItems=state.results;
+    window.responsiveSearch=request;request=async(command,args)=>command==='music/search'?{tracks:window.responsiveLibraryItems}:window.responsiveSearch(command,args);
+    $('searchInput').value='Coming Home';await search();
   `);
   let libraryChecks=0;
   for(const width of [320,360,375,390,414,430,480,820,1100]) {
@@ -273,7 +288,7 @@ async function main(){
     for(const theme of [...SIGNATURE_THEMES,THEMES.find(theme=>theme.id==='ocean-grid')]) {
       const result=await js(`(()=>{
         applyTheme(${JSON.stringify(theme.id)});showPage('libraryPage');
-        const controls=[...document.querySelectorAll('.topbar button,.search-form input,.search-form button,.filters button,.browse-bar button,#results .row-buttons button')];
+        const controls=[...document.querySelectorAll('.topbar button,.search-form input,.search-form button,.filters button,.listening-options input,.listening-options select:not([hidden]),.listening-context button,#results .music-card-actions button')];
         const clipped=controls.filter(node=>{if(node.closest('[hidden]'))return false;const r=node.getBoundingClientRect(),panel=node.closest('.panel')?.getBoundingClientRect();return !r.width||r.left < -1||r.right>innerWidth+1||(panel&&r.right>panel.right);}).map(node=>node.id||node.getAttribute('aria-label')||node.textContent);
         return {overflow:document.documentElement.scrollWidth>innerWidth,clipped,inputSize:parseFloat(getComputedStyle($('searchInput')).fontSize)};
       })()`);
@@ -289,7 +304,7 @@ async function main(){
     }
   }
   const beforeAdd=await js(`window.fixtureCommands.filter(message=>message.command==='player_queues/play_media').length`);
-  await js(`document.querySelector('#results .row-buttons button').click()`);await delay(100);
+  await js(`document.querySelector('#results .music-card-actions button[title^="Add to end"]').click()`);await delay(100);
   assert.equal(await js(`window.fixtureCommands.filter(message=>message.command==='player_queues/play_media').length`),beforeAdd+1,'visible Add button still queues music');
   win.setContentSize(320, 740);
   await verifyRadio({ add: 'builtin/add_radio', play: 'player_queues/play_media' }, 'duration', 'web');
@@ -301,27 +316,45 @@ async function main(){
   await js(`applyTheme('ocean-grid')`);
   assert.equal(await js(`document.documentElement.dataset.skin`),'');
   assert.equal(await js(`getComputedStyle(document.querySelector('.art-empty')).display`),'none');
+  // Loading the desktop HTML in a browser should explain how to open the player.
+  await win.loadFile(path.join(root,'index.html'));
+  assert.deepEqual(await js(`({
+    launch: $('desktopLaunch').getClientRects().length > 0,
+    radio: $('radioOpen').getClientRects().length > 0
+  })`), {launch:true,radio:false});
   // Exercise the actual desktop renderer too, with a minimal IPC boundary fixture.
   await win.webContents.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument',{source:`window.retro={getSettings:async()=>({themeId:'vinyl-lounge',serverUrl:'',hasToken:false,playerId:''}),selectTheme:async id=>id,setCompact:async()=>{},command:async()=>[],image:async()=>null,artistImage:async()=>null};`});
   await win.loadFile(path.join(root,'index.html'));
   await delay(100);
-  await js(`$('settingsDialog').close();$('trackTitle').textContent='Night Bloom';$('trackArtist').textContent='Luna Vale';$('nowPlayingArt').src=${JSON.stringify('data:image/svg+xml;base64,'+Buffer.from(cover).toString('base64'))};$('nowPlayingArt').hidden=false;`);
+  await js(`$('settingsDialog').close()`);
   await js(`state.serverUrl='http://127.0.0.1:${port}';state.playerId='living-room';window.retro.command=async(command,args)=>{
     window.fixtureCommands.push({command,args});
     return window.fixtureRadioCommand({radioStations:'music/radios/library_items',addRadio:'builtin/add_radio'}[command],args)??[];
   };void 0;`);
   await verifyRadio({ add: 'addRadio', play: 'playMedia' }, 'durationDisplay', 'desktop');
+  await js(`$('trackTitle').textContent='Night Bloom';$('trackArtist').textContent='Luna Vale';$('nowPlayingArt').src=${JSON.stringify('data:image/svg+xml;base64,'+Buffer.from(cover).toString('base64'))};$('nowPlayingArt').hidden=false;`);
   await js(`state.queue={active:true,state:'paused',elapsed_time:134,current_item:{duration:276}};renderProgress();$('trackMeta').textContent='After the Last Light';$('playerSelect').replaceChildren(new Option('Living Room','demo'));$('volume').disabled=false;$('volume').value=42;$('volumeValue').textContent='42';$('connectionStatus').textContent='● PREVIEW';`);
   assert.equal(await js(`document.querySelectorAll('.theme-card').length`),THEMES.length);
   if(!generatePreviews) await js(`Promise.all([...document.querySelectorAll('.theme-player-preview')].map(img=>{img.loading='eager';return img.decode()}))`);
   for(const mode of ['full','compact','mini']) {
-    win.setContentSize(mode==='mini'?316:mode==='compact'?660:930,mode==='mini'?620:mode==='compact'?360:740);
+    win.setContentSize(mode==='mini'?316:mode==='compact'?660:930,mode==='mini'?510:mode==='compact'?360:740);
     for(const theme of THEMES) {
       const result=await js(`(()=>{
         applyTheme(${JSON.stringify(theme.id)});layout.compact=${mode!=='full'};layout.mini=${mode==='mini'};renderLayout();
         return [...document.querySelectorAll('.transport button,.output-row select')].filter(n=>{const r=n.getBoundingClientRect();return !r.width||r.left<0||r.right>innerWidth;}).map(n=>n.id);
       })()`);
       assert.deepEqual(result,[],`desktop ${mode} ${theme.id}`);
+      if(mode==='mini') {
+        assert.equal(await js(`(()=>{
+          const player=$('playerSelect').getBoundingClientRect();
+          const button=document.querySelector('.session-tools button');
+          const move=button.getBoundingClientRect();
+          const offline=document.querySelector('.offline-filter').getBoundingClientRect();
+          return button.innerText.trim()==='Move' && move.width<player.width &&
+            move.height===34 && move.height===player.height && move.top===player.top && move.right<=innerWidth &&
+            offline.top>=player.bottom && offline.left===player.left;
+        })()`),true,`desktop mini player controls and offline filter align for ${theme.id}`);
+      }
       if(mode!=='full'){const overflow=await js(`(()=>{const shell=document.querySelector('.shell'),deck=document.querySelector('.deck');return {shell:shell.scrollHeight>shell.clientHeight+1,deck:deck.scrollHeight>deck.clientHeight+1}})()`);assert.deepEqual(overflow,{shell:false,deck:false},`default ${mode} scroll ${theme.id}`);}
       assert.equal(await js(`document.querySelector('.shell').classList.contains('compact')`),mode!=='full');
       if(generatePreviews&&mode==='full') await savePreview('desktop',theme);

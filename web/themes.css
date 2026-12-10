@@ -2,9 +2,6 @@
 .session-tools { display:flex; justify-content:flex-end; margin-top:8px; }
 .shell .output-row .session-tools { margin:0 0 0 auto; flex:none; }
 .shell .output-row select { min-width:120px; }
-.shell.mini .output-row { flex-wrap:wrap; }
-.shell.mini .output-row .session-tools { width:100%; margin-top:3px; }
-.shell.mini .session-tools button { padding:6px 10px; }
 .shell input[type="range"]::-webkit-slider-runnable-track { height:4px; }
 .shell input[type="range"]::-webkit-slider-thumb { margin-top:-4.5px; }
 .session-tools button,.transfer-actions button { padding:8px 12px; border:1px solid var(--skin-border); border-radius:12px; background:var(--skin-screen); color:var(--skin-accent); cursor:pointer; }
@@ -223,7 +220,7 @@ html[data-skin]:not([data-skin=""]) .shell.compact .art-stage { width:54px; }
 html[data-skin]:not([data-skin=""]) .shell.compact .track-block { gap:12px; padding:6px; }
 html[data-skin]:not([data-skin=""]) .shell.compact .track-title { font-size:16px; }
 html[data-skin]:not([data-skin=""]) .shell.compact .transport button { height:32px; min-width:36px; }
-html[data-skin]:not([data-skin=""]) .shell.mini .art-stage { width:calc(100% - 24px); margin:12px; flex:none; }
+html[data-skin]:not([data-skin=""]) .shell.mini .art-stage { width:calc(100% - 24px); margin:8px 12px; flex:none; }
 html[data-skin]:not([data-skin=""]) .shell.mini .track-block { gap:10px; padding:0; }
 html[data-skin]:not([data-skin=""]) .shell.mini .track-title { font-size:15px; }
 html[data-skin]:not([data-skin=""]) .shell.mini .transport button { min-width:0; height:32px; }

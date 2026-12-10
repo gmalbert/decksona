@@ -1,8 +1,7 @@
 const COMMANDS = Object.freeze({
+  ...require('./listening-core').commands,
   players: 'players/all', queues: 'player_queues/all', items: 'player_queues/items',
   search: 'music/search', playPause: 'player_queues/play_pause',
-  setMembers: 'players/cmd/set_members', libraryAlbums: 'music/albums/library_items',
-  playlistTracks: 'music/playlists/playlist_tracks',
   radioStations: 'music/radios/library_items', addRadio: 'builtin/add_radio',
   stop: 'player_queues/stop', next: 'player_queues/next',
   previous: 'player_queues/previous', seek: 'player_queues/seek',

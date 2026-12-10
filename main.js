@@ -84,7 +84,7 @@ async function command(name, args = {}) {
   if (!COMMANDS[name]) throw new Error('Unsupported command.');
   if (!settings.serverUrl || !sessionToken) throw new Error('Connect to Music Assistant first.');
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), ['artistAlbums', 'albumTracks', 'playlistTracks', 'libraryAlbums', 'genreAlbums', 'genreTracks', 'genreArtists', 'addRadio'].includes(name) ? 30000 : 12000);
+  const timeout = setTimeout(() => controller.abort(), ['artistAlbums', 'albumTracks', 'genreAlbums', 'genreTracks', 'genreArtists', 'playlistTracks', 'libraryAlbums', 'recommendations', 'recommendationItems', 'addRadio'].includes(name) ? 30000 : 12000);
   try {
     const response = await fetch(`${settings.serverUrl}/api`, {
       method: 'POST',
@@ -102,7 +102,7 @@ async function command(name, args = {}) {
 function createWindow() {
   playerWindow = new BrowserWindow({
     width: 930, height: 690, minWidth: 530, minHeight: 320,
-    backgroundColor: '#151a20', title: 'Decksona', icon: path.join(__dirname, 'assets', 'icon.png'),
+    backgroundColor: '#151a20', title: `Decksona ${app.getVersion()}`, icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' }
   });
   playerWindow.loadFile(path.join(__dirname, 'index.html'));
@@ -287,7 +287,7 @@ app.whenReady().then(() => {
     if (playerWindow.isMaximized()) playerWindow.unmaximize();
     playerWindow.setMenuBarVisibility(mode !== 'mini');
     playerWindow.setMinimumSize(mode === 'mini' ? 316 : 530, mode === 'mini' ? 500 : 320);
-    if (mode === 'mini') playerWindow.setContentSize(316, 620);
+    if (mode === 'mini') playerWindow.setContentSize(316, 510);
     else if (mode === 'compact') playerWindow.setContentSize(660, 360);
     else if (expandedBounds) playerWindow.setBounds(expandedBounds);
     playerWindow.setAlwaysOnTop(mode === 'mini' && settings.pinMini === true);
