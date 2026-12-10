@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="turf-bands" width="200" height="650" patternUnits="userSpaceOnUse">
+      <path d="M0 0H100V650H0Z" fill="#0d362b" opacity=".53"/>
+      <path d="M0 0V650M100 0V650" stroke="#d2e6b8" stroke-width="3" opacity=".46"/>
+      <path d="M24 207v24m25-24v24m25-24v24M124 207v24m25-24v24m25-24v24
+               M24 419v24m25-24v24m25-24v24M124 419v24m25-24v24m25-24v24" stroke="#e6f4ca" stroke-width="3" opacity=".59"/>
+    </pattern>
+    <pattern id="end-zone" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0H12V28H0Z" fill="#d6e58c" opacity=".47"/>
+    </pattern>
+  </defs>
+    <path d="M0 0H1000V650H0Z" fill="url(#turf-bands)"/>
+    <path d="M0 0H1000V75H0ZM0 575H1000V650H0Z" fill="#102f25"/>
+    <path d="M0 0H1000V75H0ZM0 575H1000V650H0Z" fill="url(#end-zone)"/>
+    <path d="M0 76H1000M0 574H1000" stroke="#e5e9c6" stroke-width="5"/>
+    <path d="M43 49V105H103V49M73 105v33M957 601V545H897V601M927 545v-33"
+      fill="none" stroke="#ffd362" stroke-width="5" opacity=".82"/>
+    <path d="M96 323H194M145 279V367M811 323H909M860 279V367" stroke="#e2ecc5" stroke-width="3" opacity=".29"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

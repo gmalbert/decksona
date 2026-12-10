@@ -26,7 +26,7 @@ The phone must be able to reach both Home Assistant and Music Assistant on the s
 
 ## Controls and limitations
 
-The web version includes player selection, play/pause, stop, next/previous, ten-second skip, seeking, volume, shuffle, repeat, library search filters, genre browsing by artist or album, artist albums, album songs, add/play queue actions, upcoming-track reordering, and all 57 skins. Tap **SKINS** to browse the gallery. Switching the viewed player does not disconnect phone audio; **Move music…** explicitly transfers an existing queue between devices.
+The web version includes player selection, play/pause, stop, next/previous, ten-second skip, seeking, volume, shuffle, repeat, library search filters, genre browsing by artist or album, artist albums, album songs, add/play queue actions, upcoming-track reordering, and all 92 skins. Tap **SKINS** to browse the gallery. Switching the viewed player does not disconnect phone audio; **Move music…** explicitly transfers an existing queue between devices.
 
 Safari requires a real tap to activate audio after opening/reloading the app; Decksona does not autoplay on launch. Use **Listen on this device** or **Resume device audio**. The player retains its identity and reconnects after network interruptions. **Settings → Phone audio → Turn off** releases the audio output. Disconnect also stops audio and removes the saved API token.
 

@@ -49,6 +49,17 @@ html, body, main { width: 100%; min-width: 0; max-width: 100%; }
   #results .list-row { grid-template-columns: 22px minmax(0, 1fr) max-content; }
   .row-buttons button.browse-button, .row-buttons button:not(.browse-button) { width: 44px; height: 44px; padding: 0; }
 }
+.row-buttons button{display:grid;place-items:center;padding:0;line-height:1}
+.next-up .chevron{display:grid;place-items:center;align-self:center;width:30px;height:30px;font-size:32px;line-height:1}
+.compact-toggle[aria-pressed="true"]{border-color:var(--skin-accent,var(--accent));color:var(--skin-accent,var(--accent))}
+body.compact #playerPage .player-card{padding:14px 18px;gap:4px 16px}
+body.compact #playerPage .art-stage{width:calc(100% - 16px);margin:0 8px}
+body.compact #playerPage .track-title{font-size:clamp(16px,2.7vw,24px)}
+body.compact #playerPage .progress-labels{margin-top:2px}
+body.compact #playerPage .transport{gap:4px;margin:2px 0}
+body.compact #playerPage .transport button{height:36px}
+body.compact #playerPage .toggle-row{margin:2px 0 0}
+body.compact #playerPage .pill{min-height:30px}
 .filters{grid-template-columns:repeat(5,minmax(0,1fr))}.offline-filter{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:9px!important;letter-spacing:.06em!important}.offline-filter input{accent-color:var(--accent)}
 .radio-dialog{overflow:auto}
 .radio-stations{display:grid;gap:6px;max-height:32dvh;overflow:auto;list-style:none;padding:0;margin:0}

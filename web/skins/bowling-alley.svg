@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="lane-boards" width="117" height="202" patternUnits="userSpaceOnUse">
+      <path d="M0 0H39V202H0Z" fill="#dc9f53" opacity=".28"/>
+      <path d="M78 0H117V202H78Z" fill="#fff2d1" opacity=".40"/>
+      <path d="M0 0V202M39 0V202M78 0V202M0 68H39M39 157H78M78 99H117" stroke="#a97748" stroke-width="2" opacity=".48"/>
+      <path d="M13 12q-5 21 3 54t1 55m34-23q-5 20 5 44t1 44m38-136q4 26-1 52" fill="none" stroke="#a76f3b" opacity=".39"/>
+    </pattern>
+    <linearGradient id="lane-gloss" x2="0" y2="1">
+      <stop stop-color="#f9dfa5" stop-opacity="0"/><stop offset=".44" stop-color="#fff7db" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#f9dfa5" stop-opacity="0"/>
+    </linearGradient>
+    <g id="bowling-pin">
+      <path d="M-5-15c-1 8-3 12-6 18-3 7-2 16 1 20h20c3-4 4-13 1-20-3-6-5-10-6-18Z"
+        fill="#ffedcf" stroke="#783d32" stroke-width="1.5"/>
+      <path d="M-6-9H6M-7-4H7" stroke="#b7493b" stroke-width="2"/>
+    </g>
+  </defs>
+    <rect width="1000" height="650" fill="url(#lane-boards)"/>
+    <path d="M0 198L1000 138V453L0 493Z" fill="url(#lane-gloss)"/>
+    <path d="M0 0H1000V63H0ZM0 589H1000V650H0Z" fill="#7e2c2b"/>
+    <path d="M0 44H1000M0 609H1000" stroke="#f6dfb1" stroke-width="9"/>
+    <path d="M0 69H1000M0 581H1000" stroke="#41786f" stroke-width="10"/>
+    <path d="M56 78V572M944 78V572" stroke="#7f352d" stroke-width="5" opacity=".64"/>
+    <g fill="#a73d32" opacity=".62">
+      <path d="M242 486l13-24 13 24ZM322 471l13-24 13 24ZM402 456l13-24 13 24ZM482 441l13-24 13 24ZM562 456l13-24 13 24ZM642 471l13-24 13 24ZM722 486l13-24 13 24Z"/>
+    </g>
+    <g transform="translate(833 204) scale(1.06)">
+      <path d="M0-37l93 141H-93Z" fill="#a94f3b" opacity=".24"/>
+      <use href="#bowling-pin" x="0" y="-20"/>
+      <use href="#bowling-pin" x="-17" y="10"/><use href="#bowling-pin" x="17" y="10"/>
+      <use href="#bowling-pin" x="-34" y="40"/><use href="#bowling-pin" x="0" y="40"/><use href="#bowling-pin" x="34" y="40"/>
+      <use href="#bowling-pin" x="-51" y="70"/><use href="#bowling-pin" x="-17" y="70"/>
+      <use href="#bowling-pin" x="17" y="70"/><use href="#bowling-pin" x="51" y="70"/>
+    </g><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

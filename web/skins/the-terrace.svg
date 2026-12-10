@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="scarf-knit" width="13" height="15" patternUnits="userSpaceOnUse">
+      <path d="M3 1l4 6 4-6M3 8l4 6 4-6" fill="none" stroke="#f1ccaa" opacity=".48"/>
+    </pattern>
+    <pattern id="scarf-fringe" width="15" height="27" patternUnits="userSpaceOnUse">
+      <path d="M4 0v20m4-20v24m4-24v16" stroke="#8d2940" stroke-width="2"/>
+    </pattern>
+  </defs>
+    <path d="M0 0H1000V98Q742 121 503 95T0 108ZM0 550Q282 520 502 558T1000 542V650H0Z" fill="#a52845"/>
+    <path d="M0 0H1000V98Q742 121 503 95T0 108ZM0 550Q282 520 502 558T1000 542V650H0Z" fill="url(#scarf-knit)"/>
+    <path d="M0 34H1000M0 614H1000" stroke="#ffefcc" stroke-width="11"/>
+    <path d="M0 54H1000M0 594H1000" stroke="#efc986" stroke-width="3" stroke-dasharray="6 4"/>
+    <path d="M0 108H1000V125H0ZM0 536H1000V550H0Z" fill="url(#scarf-fringe)" opacity=".62"/>
+    <path d="M27 127V532M973 127V532" stroke="#8d2940" stroke-dasharray="3 6" stroke-width="3" opacity=".59"/>
+    <path d="M-20 212L222 0H268L-20 259ZM1020 391L762 650H709L1020 350Z" fill="#a72e49" opacity=".13"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

@@ -42,3 +42,31 @@ html[data-edition="desktop"] .listening-context{padding-block:4px}
 html[data-edition="desktop"] .shell:not(.compact):not(.mini) .workspace{min-height:330px}
 html[data-edition="desktop"] .shell:not(.compact):not(.mini){height:auto;min-height:100vh}
 html[data-edition="desktop"] .shell:not(.compact):not(.mini) .workspace .panel{max-height:65vh;min-height:330px}
+
+#diagnostics { white-space:pre-line; line-height:1.5; }
+#miniPin { display:none; }
+.shell.mini #miniPin { display:block; position:absolute; top:12px; left:12px; z-index:2; color:var(--skin-accent,#d6efde); background:#101820dd; border:1px solid var(--skin-border,#627974); cursor:pointer; padding:4px 8px; }
+.station-actions { display:flex; align-items:center; gap:5px; flex:none; }
+.radio-stations li>.station-actions button { min-height:36px; padding-inline:10px; }
+.compact-toggle[aria-pressed="true"] { border-color:var(--skin-accent,var(--accent)); color:var(--skin-accent,var(--accent)); }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card {
+  display:grid;
+  padding:16px;
+  gap:2px 16px;
+  grid-template-columns:minmax(90px,.34fr) minmax(0,1fr);
+  grid-template-areas:'eyebrow eyebrow' 'art title' 'art artist' 'art album' 'art times' 'art seek' 'art transport' 'art toggles';
+}
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .eyebrow { margin:0 0 3px; }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .art-stage { width:100%; margin:0; }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .track-title { font-size:clamp(16px,2.5vw,23px); }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .progress-labels { margin-top:0; }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .transport { gap:4px; margin:0; }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .transport button { height:36px; min-width:0; }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .toggle-row { gap:5px; margin:0; }
+html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .pill { min-height:29px; padding-inline:7px; font-size:9px; }
+@media(max-width:599px) {
+  html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card { grid-template-columns:82px minmax(0,1fr); gap:3px 10px; padding:14px; }
+  html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .track-title { font-size:16px; }
+  html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .transport { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  html[data-skin]:not([data-skin=""]) body.compact #playerPage .player-card .transport button { height:32px; font-size:12px; }
+}

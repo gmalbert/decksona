@@ -47,7 +47,7 @@ function buildThemePicker() {
   for (const theme of THEMES) {
     if (theme === THEMES[0] || theme === CLASSIC_THEMES[0]) {
       const heading = document.createElement('h3'); heading.className = 'theme-group-label';
-      heading.textContent = theme.signature ? 'LISTENING ROOMS · 21 SIGNATURE DESIGNS' : 'CLASSIC PALETTES · 36 ORIGINAL SKINS';
+      heading.textContent = theme.signature ? `LISTENING ROOMS · ${SIGNATURE_THEMES.length} SIGNATURE DESIGNS` : `CLASSIC PALETTES · ${CLASSIC_THEMES.length} ORIGINAL SKINS`;
       fragment.append(heading);
     }
     const button = window.DECKSONA_SKINS.createCard(document, theme, async () => {
@@ -241,7 +241,7 @@ function makeRow(item, index, kind) {
   const detail = document.createElement('span'); detail.className = 'row-type'; detail.textContent = kind === 'results' ? String(item.media_type || 'track').toUpperCase() : duration(item) ? time(duration(item)) : '--:--';
   row.append(number, info, detail);
   if (kind === 'results') {
-    const browse = item.media_type === 'artist' || item.media_type === 'album' || item.media_type === 'genre';
+    const browse = ['artist', 'album', 'genre', 'playlist'].includes(item.media_type);
     if (item.media_type !== 'artist' && item.media_type !== 'genre') {
       const add = document.createElement('button'); add.className = 'row-action'; add.textContent = '+'; add.title = 'Add to queue'; add.setAttribute('aria-label', `Add ${title(item)} to queue`);
       add.addEventListener('click', event => { event.stopPropagation(); playMedia(item, 'add'); });
@@ -408,6 +408,7 @@ async function init() {
     return;
   }
   const saved = await window.retro.getSettings();
+  renderPin(saved.pinMini === true);
   applyTheme(saved.themeId);
   state.connected = Boolean(saved.serverUrl && saved.hasToken);
   state.serverUrl = saved.serverUrl;
@@ -445,6 +446,17 @@ $('artworkCredit').addEventListener('click', () => window.retro.openArtworkSourc
 $('nowPlayingArt').addEventListener('keydown', event => {
   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMini(); }
 });
+function renderPin(pinned) {
+  $('miniPin').setAttribute('aria-pressed', String(pinned));
+  $('miniPin').textContent = pinned ? 'UNPIN' : 'PIN';
+}
+$('miniPin').addEventListener('click', async () => {
+  const pin = $('miniPin');
+  pin.disabled = true;
+  try { renderPin(await window.retro.pinMini(pin.getAttribute('aria-pressed') !== 'true')); }
+  catch (error) { message(error.message, true); }
+  finally { pin.disabled = false; }
+});
 $('miniBack').addEventListener('click', toggleMini);
 for (const [button, key] of [['libraryToggle', 'library'], ['queueToggle', 'queue']]) {
   $(button).addEventListener('click', () => { layout[key] = !layout[key]; renderLayout(); });
@@ -454,6 +466,7 @@ $('settingsForm').addEventListener('submit', event => { event.preventDefault(); 
 $('searchForm').addEventListener('submit', event => { event.preventDefault(); search(); });
 if ($('radioOpen')) window.installRadioLibrary({
   command: (name, args) => window.retro.command(name, args),
+  preset: station => listening.savePreset(station),
   play: station => playMedia(station, 'replace')
 });
 document.querySelectorAll('[data-search-type]').forEach(button => {
@@ -489,7 +502,7 @@ $('seek').addEventListener('change', () => { seeking = false; const total = dura
 $('volume').addEventListener('input', () => { $('volumeValue').textContent = $('volume').value; });
 $('volume').addEventListener('change', () => act('volume', { player_id: state.playerId, volume_level: Number($('volume').value) }));
 document.addEventListener('keydown', event => {
-  if (event.target.matches('input,select,button') || $('settingsDialog').open || $('radioDialog')?.open) return;
+  if (event.target.matches('input,select,button') || document.querySelector('dialog[open]')) return;
   if (event.code === 'Space') { event.preventDefault(); act('playPause', { queue_id: state.playerId }); }
   if (event.shiftKey && isRadio(state.queue?.current_item)) return;
   if (event.code === 'ArrowRight') act(event.shiftKey ? 'skip' : 'next', { queue_id: state.playerId, ...(event.shiftKey ? { seconds: 10 } : {}) });
@@ -499,6 +512,8 @@ async function selectSessionPlayer(id) { state.playerId=id; state.queue=null;sta
 const sessions = window.createPlayerSession({state,command:(name,args)=>window.retro.command(name,args),select:selectSessionPlayer,refresh,notify:message,formatPlayerName:player=>player.player_id===localComputerId()?'This computer · Decksona':player.name,listPlayers:()=>window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,desktopAudio?.clientId,hideOfflinePlayers)});
 const listening = window.createListeningFeatures({
   state, command: (name,args) => window.retro.command(name,args), refresh, selectPlayer: selectSessionPlayer,
+  diagnose: input => window.retro.diagnose(input),
+  audioStatus: base => base.replace(/\/+$/, '') === state.serverUrl ? $('localAudioStatus').textContent : 'Connect to this server to check local audio.',
   notify: message, filters: () => searchTypes,
   image: item => { const info = artworkInfo(item); return info ? window.retro.image(info) : null; },
   beforePlay: async () => {

@@ -1,7 +1,24 @@
 /* One library, queue editor, presets and discovery experience for both editions. */
-window.createListeningFeatures = function ({ state, command, refresh, selectPlayer, notify, filters, image, beforePlay = async () => {}, invalidateBrowse = () => {} }) {
+window.createListeningFeatures = function ({ state, command, refresh, selectPlayer, notify, filters, image, beforePlay = async () => {}, invalidateBrowse = () => {}, diagnose, audioStatus }) {
   const core = window.DECKSONA_LISTENING;
+  function installDiagnostics(probe, audioStatus) {
+    const get = id => document.getElementById(id);
+    get('diagnose').addEventListener('click', async () => {
+      get('diagnose').disabled = true;
+      const out = get('diagnostics');
+      out.textContent = 'Testing connection…';
+      try {
+        const input = {serverUrl: get('serverUrl').value.trim(), token: get('token').value.trim()};
+        const result = await probe(input);
+        out.textContent = ['Server — ' + result.server, 'Access token — ' + result.token,
+          'Local Sendspin audio — ' + audioStatus(input.serverUrl)].join('\n');
+      } catch (error) { out.textContent = error.message; }
+      finally { get('diagnose').disabled = false; }
+    });
+  }
+
   const $ = id => document.getElementById(id);
+  if (diagnose && $('diagnose')) installDiagnostics(diagnose, audioStatus);
   const media = core.media;
   const name = item => media(item).name || item?.name || 'Untitled';
   const uri = item => media(item).uri || item?.uri;
@@ -28,6 +45,7 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
   for (const [title, kind] of [['Home','home'],['Albums','album'],['Artists','artist'],['Tracks','track'],['Playlists','playlist'],['Genres','genre'],['Discover','discover'],['Presets','presets']]) {
     const b = button(title, () => { $('searchInput').value = ''; return open({kind}, false); }); b.dataset.view = kind; nav.append(b);
   }
+  nav.append(button('Album shelves', showShelves), button('Speaker group', () => showSpeakerGroup()));
   library.insertBefore(nav, $('searchForm'));
   const options = node('div', null, 'listening-options');
   const onlyLibrary = node('input'); onlyLibrary.type = 'checkbox'; onlyLibrary.id = 'libraryOnly';
@@ -49,15 +67,98 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
     const heading = node('div', null, 'listening-dialog-heading'); heading.append(node('h2', title), button('×', () => dialog.close(), 'Close'));
     dialog.append(heading); const content = node('div', null, 'listening-dialog-content'); dialog.append(content); build(content); dialog.showModal();
   }
-  function ask(title, submit, build = () => {}) {
+  function ask(title, submit, build = () => {}, afterSave) {
     modal(title, content => {
       const form = node('form'); const input = node('input'); input.required = true; input.maxLength = 120; input.setAttribute('aria-label','Name'); input.placeholder = 'Name';
       form.append(label('Name ', input)); build(form); const error = node('p'); error.setAttribute('role','alert');
       const save = button('Save', () => form.requestSubmit()); form.append(error,save); content.append(form);
       form.addEventListener('submit', async event => { event.preventDefault(); if (!input.value.trim()) return; save.disabled = true;
-        try { await submit(input.value.trim(),form); dialog.close(); } catch (e) { error.textContent = e.message; } finally { save.disabled = false; }
+        try { await submit(input.value.trim(),form); dialog.close(); afterSave?.(); } catch (e) { error.textContent = e.message; } finally { save.disabled = false; }
       }); input.focus();
     });
+  }
+  function showShelves() {
+    modal('Album shelves', content => {
+      const shelves = read(key('shelves'), []);
+      if (!shelves.length) content.append(node('p', 'Save a filter for albums by genre, provider, or date added.'));
+      for (const shelf of shelves) {
+        const row = node('div', null, 'preset-card');
+        row.append(button(shelf.name, () => {
+          dialog.close();
+          return open({kind:'album', label:shelf.name, shelf});
+        }), button('Remove', () => {
+          store(key('shelves'), shelves.filter(item => item.name !== shelf.name));
+          showShelves();
+        }, 'Remove ' + shelf.name));
+        content.append(row);
+      }
+      content.append(button('New shelf', () => ask('New album shelf', (title, form) => {
+        if (shelves.some(shelf => shelf.name.toLowerCase() === title.toLowerCase())) throw new Error('Choose a different name.');
+        store(key('shelves'), [...shelves, {name:title, genre:form.elements.genre.value.trim(),
+          provider:form.elements.provider.value.trim(), period:form.elements.period.value}]);
+      }, form => {
+        const genre = node('input'); genre.name = 'genre';
+        const service = node('input'); service.name = 'provider';
+        const period = node('select'); period.name = 'period';
+        option(period, 'Any time', ''); option(period, 'This month', 'month'); option(period, 'Last 7 days', 'week');
+        form.append(label('Genre', genre), label('Music provider', service), label('Added to library', period));
+      }, showShelves)));
+    });
+  }
+  function showSpeakerGroup(selectedId = state.playerId) {
+    modal('Speaker group', content => {
+      const message = node('p', 'Loading speakers…'); message.setAttribute('role','status'); content.append(message);
+      renderSpeakerGroup(selectedId, content, message).catch(error => { message.textContent = error.message; });
+    });
+  }
+  async function renderSpeakerGroup(selectedId, content, message) {
+    const players = list(await command('players'));
+    if (!content.isConnected || !dialog.open) return;
+    const selected = players.find(player => player.player_id === selectedId);
+    const leaderId = selected?.synced_to || selected?.active_group || selectedId;
+    const leader = players.find(player => player.player_id === leaderId);
+    const ready = player => player && player.available !== false && player.enabled !== false && !player.needs_setup;
+    if (!ready(leader)) throw new Error('Select an available output first.');
+    const members = new Set([leaderId, ...(leader.group_members || [])]);
+    const candidates = players.filter(player => ready(player) && (members.has(player.player_id) || leader.can_group_with?.includes(player.player_id)));
+    message.textContent = candidates.length > 1 ? '' : 'Music Assistant reports no compatible speakers for this output.';
+    const heading = node('p', 'Group leader · ' + (leader.name || leaderId));
+    content.append(heading);
+    let changing = false;
+    async function update(action) {
+      if (changing) return;
+      changing = content.inert = true;
+      try { await action(); }
+      catch (error) { message.textContent = error.message; return; }
+      finally { changing = content.inert = false; }
+      await refresh();
+      if (content.isConnected && dialog.open) showSpeakerGroup(leaderId);
+    }
+    for (const player of candidates) {
+      const id = player.player_id;
+      const member = members.has(id);
+      const row = node('div', null, 'preset-card');
+      row.append(node('strong', player.name || id));
+      if (id !== leaderId && !leader.static_group_members?.includes(id)) {
+        row.append(button(member ? 'Leave group' : 'Join group', () => update(async () => {
+          const current = list(await command('players'));
+          const currentLeader = current.find(output => output.player_id === leaderId);
+          const eligible = member
+            ? currentLeader?.group_members?.includes(id) && !currentLeader.static_group_members?.includes(id)
+            : currentLeader?.can_group_with?.includes(id);
+          if (ready(currentLeader) && ready(current.find(output => output.player_id === id)) && eligible) {
+            await command('setMembers', {target_player:leaderId, [member ? 'player_ids_to_remove' : 'player_ids_to_add']:[id]});
+          }
+        })));
+      }
+      if (member && Number.isFinite(player.volume_level)) {
+        const volume = node('input'); volume.type = 'range'; volume.min = 0; volume.max = 100; volume.value = player.volume_level;
+        volume.setAttribute('aria-label', 'Volume for ' + (player.name || id));
+        volume.addEventListener('change', () => update(() => command('volume', {player_id:id, volume_level:Number(volume.value)})));
+        row.append(volume);
+      }
+      content.append(row);
+    }
   }
   function recentSearches() {
     recents.replaceChildren();
@@ -132,6 +233,13 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
     } finally { if (turn === revision) $('results').setAttribute('aria-busy','false'); }
   }
   async function loadCollection(turn) {
+    if (view.shelf) {
+      const albums = await core.pageItems('libraryAlbums', {}, command, () => turn === revision);
+      if (turn !== revision) return;
+      view.items = albums.filter(album => core.matchesShelf(album, view.shelf));
+      renderItems(view.items, 'No albums match this shelf.');
+      return;
+    }
     const items = list(await command(collectionCommands[view.kind],{limit:view.limit || 60,offset:0,sort_field:sort.value.split(' ')[0],sort_direction:sort.value.endsWith('DESC')?'desc':'asc'}));
     if (turn !== revision) return; view.items = items; renderItems(items);
     showMore(items.length >= (view.limit || 60) ? () => open({...view,limit:(view.limit || 60)+60},false,true) : null);
@@ -241,10 +349,15 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
       if(view.item===playlist)await reload(); notify('Playlist updated');
     } finally {busy=false;}
   }
+  function readPresets() {
+    return read(key('presets'), []).map(preset => preset.playerId ? preset : {
+      ...preset, id: 'legacy:' + preset.name, mediaName: preset.sourceName, playerId: preset.output
+    });
+  }
   function savePreset(item) {
     if(!state.playerId)throw new Error('Choose an output before saving a preset.');
     ask('Save listening preset',async (title,form)=>{
-      const presets=read(key('presets'),[]); presets.push({id:globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,name:title,uri:uri(item),mediaName:name(item),playerId:form.elements.output.value,volume:Number(form.elements.level.value),shuffle:form.elements.randomize.checked}); store(key('presets'),presets);notify('Preset saved');
+      const presets=readPresets(); presets.push({id:globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,name:title,uri:uri(item),mediaName:name(item),playerId:form.elements.output.value,volume:Number(form.elements.level.value),shuffle:form.elements.randomize.checked}); store(key('presets'),presets);notify('Preset saved');
     },form=>{
       const output=node('select');output.name='output';output.required=true;output.setAttribute('aria-label','Preset output');
       for(const player of state.players.filter(p=>p.available!==false))option(output,player.name,player.player_id);output.value=state.playerId;
@@ -258,16 +371,16 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
     const players=list(await command('players'));
     if(!players.some(p=>p.player_id===preset.playerId&&p.available!==false&&!p.needs_setup))throw new Error('The preset output is unavailable.');
     await selectPlayer(preset.playerId); await beforePlay();
-    await command('volume',{player_id:preset.playerId,volume_level:preset.volume});
-    await command('shuffle',{queue_id:preset.playerId,shuffle_enabled:preset.shuffle});
+    if (Number.isFinite(preset.volume)) await command('volume',{player_id:preset.playerId,volume_level:preset.volume});
+    if (typeof preset.shuffle === 'boolean') await command('shuffle',{queue_id:preset.playerId,shuffle_enabled:preset.shuffle});
     await command('playMedia',{queue_id:preset.playerId,media:preset.uri,option:'replace',shuffle:preset.shuffle});
     await refresh();notify(`Playing ${preset.name}`);
   }
   function renderPresets() {
     const target=$('results');target.replaceChildren();target.classList.remove('music-grid');
-    const presets=read(key('presets'),[]);
+    const presets=readPresets();
     if(!presets.length)target.append(node('p','Save a preset from an album, playlist, or track’s ••• menu.','empty'));
-    for(const preset of presets){ const el=node('article',null,'preset-card');el.append(node('strong',preset.name),node('small',`${preset.mediaName} · ${state.players.find(p=>p.player_id===preset.playerId)?.name || preset.playerId} · ${preset.volume}%${preset.shuffle?' · Shuffle':''}`),button('Play',()=>runPreset(preset)),button('Delete',()=>{store(key('presets'),presets.filter(p=>p.id!==preset.id));renderPresets();}));target.append(el); }
+    for(const preset of presets){ const el=node('article',null,'preset-card');el.append(node('strong',preset.name),node('small',`${preset.mediaName} · ${state.players.find(p=>p.player_id===preset.playerId)?.name || preset.playerId} · ${Number.isFinite(preset.volume) ? preset.volume + '%' : 'Keep volume'}${preset.shuffle?' · Shuffle':''}`),button('Play',()=>runPreset(preset)),button('Delete',()=>{store(key('presets'),presets.filter(p=>p.id!==preset.id));renderPresets();}));target.append(el); }
   }
   async function queueItems(queueId) {
     const items=[];let page;
@@ -359,5 +472,5 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
   onlyLibrary.addEventListener('change',()=>{provider.disabled=onlyLibrary.checked;search();});provider.addEventListener('change',()=>search());sort.addEventListener('change',()=>reload());
   $('searchInput').addEventListener('focus',()=>{recents.hidden=false;});
   $('searchInput').addEventListener('input',()=>{++revision;clearTimeout(searchTimer);searchTimer=setTimeout(()=>search().catch(e=>notify(e.message,true)),300);});
-  return {search,browse,connected,queueRow,updateQueue,updatePlayer,queueItems,get queueBusy(){return queueBusy;},get view(){return view;}};
+  return {search,browse,connected,queueRow,updateQueue,updatePlayer,queueItems,savePreset,get queueBusy(){return queueBusy;},get view(){return view;}};
 };

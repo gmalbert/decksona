@@ -54,7 +54,7 @@ window.loadRadioArtwork = async function (url) {
   }
 };
 
-window.installRadioLibrary = function ({ command, play }) {
+window.installRadioLibrary = function ({ command, play, preset }) {
   const get = id => document.getElementById(id);
   const dialog = get('radioDialog');
   const form = get('radioForm');
@@ -85,7 +85,18 @@ window.installRadioLibrary = function ({ command, play }) {
         dialog.close();
         play(station);
       });
-      row.append(name, button);
+      const actions = document.createElement('span');
+      actions.className = 'station-actions';
+      actions.append(button);
+      if (preset && station.uri) {
+        const savePreset = document.createElement('button');
+        savePreset.type = 'button';
+        savePreset.textContent = 'Preset';
+        savePreset.setAttribute('aria-label', 'Save preset for ' + station.name);
+        savePreset.onclick = () => { dialog.close(); preset(station); };
+        actions.append(savePreset);
+      }
+      row.append(name, actions);
       return row;
     }));
     status.textContent = stations.length ? '' : 'No saved radio stations yet.';

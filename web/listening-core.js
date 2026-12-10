@@ -7,7 +7,8 @@
     createPlaylist: 'music/playlists/create_playlist', addPlaylistTracks: 'music/playlists/add_playlist_tracks',
     removePlaylistTracks: 'music/playlists/remove_playlist_tracks', movePlaylistTrack: 'music/playlists/move_playlist_track',
     deleteItem: 'player_queues/delete_item', recommendations: 'music/recommendations',
-    recommendationItems: 'music/recommendations/items', providers: 'providers', task: 'tasks/get'
+    recommendationItems: 'music/recommendations/items', providers: 'providers', task: 'tasks/get',
+    setMembers: 'players/cmd/set_members'
   });
   const media = item => item?.media_item || item || {};
   function reference(item) {
@@ -37,7 +38,34 @@
     else if (provider) args.providers = [provider];
     return args;
   }
-  const api = { commands, media, reference, firstMovable, quality, searchArgs };
+  function matchesShelf(album, rule, now = new Date()) {
+    const lower = value => String(value || '').trim().toLowerCase();
+    const genres = [...(album.metadata?.genres || []), ...(album.genres || [])];
+    if (rule.genre && !genres.some(g => lower(g.name || g) === lower(rule.genre))) return false;
+    const providers = [album.provider, ...(album.provider_mappings || []).flatMap(p => [p.provider_domain, p.provider_instance])];
+    if (rule.provider && !providers.some(p => lower(p) === lower(rule.provider))) return false;
+    if (rule.period) {
+      const raw = album.date_added || album.timestamp_added;
+      const added = Number(raw) > 0 ? new Date(Number(raw) * (Number(raw) < 1e12 ? 1000 : 1)) : new Date(raw || NaN);
+      const start = rule.period === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(now.getTime() - 7 * 86400000);
+      if (!(added >= start && added <= now)) return false;
+    }
+    return true;
+  }
+
+  async function pageItems(command, args, request, active = () => true) {
+    const result = [];
+    const size = 200;
+    while (active()) {
+      const page = await request(command, { ...args, limit: size, offset: result.length });
+      if (!Array.isArray(page)) throw new Error('Music Assistant returned an unexpected listing.');
+      for (const item of page) result.push(item);
+      if (page.length < size) break;
+    }
+    return result;
+  }
+
+  const api = { commands, media, reference, firstMovable, quality, searchArgs, matchesShelf, pageItems };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DECKSONA_LISTENING = api;
 })(typeof window === 'undefined' ? globalThis : window);

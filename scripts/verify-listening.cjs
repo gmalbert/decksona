@@ -57,7 +57,7 @@ window.WebSocket=class extends EventTarget{
  close(){this.readyState=3;this.dispatchEvent(new Event('close'));}
  async send(raw){const msg=JSON.parse(raw);try{const result=await dispatch(msg.command,msg.args);this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({message_id:msg.message_id,result})}));}catch(e){this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({message_id:msg.message_id,error:{message:e.message}})}));}}
 };
-window.retro={getSettings:async()=>({serverUrl:'http://fixture:8095',hasToken:true,themeId:'vinyl-lounge',playerId:'desk',localAudio:false}),getAudioConfig:async()=>({enabled:false}),selectPlayer:async()=>{},selectTheme:async()=>{},setCompact:async()=>{},image:async()=>null,artistImage:async()=>null,command:(name,args)=>dispatch(${JSON.stringify(COMMANDS)}[name],args)};
+window.retro={getSettings:async()=>({serverUrl:'http://fixture:8095',hasToken:true,themeId:'vinyl-lounge',playerId:'desk',localAudio:false}),getAudioConfig:async()=>({enabled:false}),diagnose:async()=>({server:'Responded',token:'Accepted'}),selectPlayer:async()=>{},selectTheme:async()=>{},setCompact:async()=>{},image:async()=>null,artistImage:async()=>null,command:(name,args)=>dispatch(${JSON.stringify(COMMANDS)}[name],args)};
 `;
 async function main(){
  fs.mkdirSync(out,{recursive:true});
@@ -135,7 +135,21 @@ async function main(){
     assert.equal(await js(`document.documentElement.scrollWidth>innerWidth`),false,edition+' horizontal overflow '+width);
     fs.writeFileSync(path.join(out,edition+'-library-'+width+'.png'),(await win.webContents.capturePage()).toPNG());
   }
-  console.log('PASS '+edition+': library, queue lock/removal/undo/failure, enqueue modes, search races/scopes/more, playlists, presets, discovery, audio details, responsive layouts');
+  await js(`[...document.querySelectorAll('.listening-nav button')].find(button=>button.textContent==='Album shelves').click()`);
+  await js(`[...$('listeningDialog').querySelectorAll('button')].find(button=>button.textContent==='New shelf').click()`);
+  await js(`document.querySelector('#listeningDialog input').value='Fixture shelf';document.querySelector('#listeningDialog form').requestSubmit()`);
+  await until(`$('listeningDialog').textContent.includes('Fixture shelf')`);
+  await js(`[...$('listeningDialog').querySelectorAll('button')].find(button=>button.textContent==='Fixture shelf').click()`);
+  await until(`listening.view.label==='Fixture shelf' && $('results').textContent.includes('Fixture album')`);
+  await js(`players.find(player=>player.player_id===state.playerId).can_group_with=['desk'];
+    [...document.querySelectorAll('.listening-nav button')].find(button=>button.textContent==='Speaker group').click()`);
+  await until(`$('listeningDialog').textContent.includes('Join group')`);
+  await js(`[...$('listeningDialog').querySelectorAll('button')].find(button=>button.textContent==='Join group').click()`);
+  await until(`sent.some(message=>message.command==='players/cmd/set_members' && message.args.player_ids_to_add.includes('desk'))`);
+  await js(`$('listeningDialog').close();$('settingsDialog').showModal();$('serverUrl').value='http://fixture:8095';$('token').value='fixture';$('diagnose').click()`);
+  await until(`$('diagnostics').textContent.includes('Access token — Accepted')`);
+  await js(`$('settingsDialog').close()`);
+  console.log('PASS '+edition+': library, queue lock/removal/undo/failure, enqueue modes, search races/scopes/more, playlists, presets, discovery, audio details, shelves, speaker grouping, diagnostics, responsive layouts');
  }
  assert.deepEqual(errors,[],'renderer errors');win.destroy();
 }

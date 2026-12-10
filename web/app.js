@@ -28,12 +28,12 @@ let phoneAudioState = 'connecting';
 let phoneAudioDetail = '';
 function renderPhoneAudioStatus() {
   const local = window.DECKSONA_LOCAL_PLAYER.findLocalPlayer(state.players, phoneClientId());
-  const labels = { disabled: 'Phone audio is off. Tap to enable it.', connecting: 'Connecting phone audio… Approve the Decksona player in Music Assistant if setup is required.', ready: 'This phone is ready · speaker or headphones', reconnecting: 'Phone audio is reconnecting. Tap Resume if sound does not return.', pairing: phoneAudioDetail, error: phoneAudioDetail };
+  const labels = { disabled: 'Device audio is off. Tap to enable it.', connecting: 'Connecting device audio… Approve the Decksona player in Music Assistant if setup is required.', ready: 'This device is ready · speakers or headphones', reconnecting: 'Device audio is reconnecting. Tap Resume if sound does not return.', pairing: phoneAudioDetail, error: phoneAudioDetail };
   let text = labels[phoneAudioState] || phoneAudioDetail;
   if (phoneAudioState === 'ready') {
-    if (!local) text = 'Audio connected · waiting for Music Assistant to register this phone.';
-    else if (local.needs_setup) text = 'Phone audio needs approval in Music Assistant’s player setup.';
-    else if (local.available === false) text = 'Audio connected · Music Assistant currently reports this phone unavailable.';
+    if (!local) text = 'Audio connected · waiting for Music Assistant to register this device.';
+    else if (local.needs_setup) text = 'Device audio needs approval in Music Assistant’s player setup.';
+    else if (local.available === false) text = 'Audio connected · Music Assistant currently reports this device unavailable.';
   }
   $('phoneAudioStatus').textContent = text;
 }
@@ -81,7 +81,7 @@ function installPhoneMediaControls() {
 }
 
 async function listenOnPhone() {
-  if (!phoneAudio) { say('Phone audio could not load. Reload Decksona.', true); return; }
+  if (!phoneAudio) { say('Device audio could not load. Reload Decksona.', true); return; }
   if (!state.base || !state.token) { $('settingsOpen').click(); return; }
   try {
     // start() calls unlock() synchronously from this click, before any await.
@@ -221,9 +221,10 @@ function applyTheme(id) {
 function initSkins() {
   const select=$('skinSelect'),grid=$('themeGrid');
   for(const signature of [true,false]) {
-    const group=document.createElement('optgroup');group.label=signature?'Listening rooms · 21 signature designs':'Classic palettes · 36 original skins';
+    const themes=window.DECKSONA_THEMES.filter(theme=>Boolean(theme.signature)===signature);
+    const group=document.createElement('optgroup');group.label=signature?`Listening rooms · ${themes.length} signature designs`:`Classic palettes · ${themes.length} original skins`;
     const heading=document.createElement('h3');heading.className='theme-group-label';heading.textContent=group.label;grid.append(heading);
-    for(const theme of window.DECKSONA_THEMES||[]) if(Boolean(theme.signature)===signature) {
+    for(const theme of themes) {
       group.append(new Option(theme.name,theme.id));
       grid.append(window.DECKSONA_SKINS.createCard(document,theme,()=>applyTheme(theme.id)));
     }
@@ -310,10 +311,10 @@ function renderOutput() {
   renderPhoneAudioStatus();
   const select=$('playerSelect'); const old=state.playerId; select.replaceChildren(new Option(state.connected?'Select a player':'Connect to Music Assistant',''));
   const local=window.DECKSONA_LOCAL_PLAYER.findLocalPlayer(state.players,phoneClientId());
-  for(const p of window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,phoneClientId(),hideOfflinePlayers)) select.add(new Option(`${p===local?'This phone · Decksona':p.name}${p.needs_setup?' · SETUP REQUIRED':p.available===false?' · OFFLINE':''}`,p.player_id));
+  for(const p of window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,phoneClientId(),hideOfflinePlayers)) select.add(new Option(`${p===local?'This device · Decksona':p.name}${p.needs_setup?' · SETUP REQUIRED':p.available===false?' · OFFLINE':''}`,p.player_id));
   if(phonePlayerId() && !state.players.some(p=>p.player_id===phonePlayerId())) {
     const label={connecting:'connecting…',ready:'registering with server…',reconnecting:'reconnecting…',pairing:'pairing required · see Settings',error:'unavailable · see Settings'}[phoneAudioState]||'unavailable · see Settings';
-    const pending=new Option(phoneAudio?.clientId?`This phone · ${label}`:'This phone · tap Listen to enable',phonePlayerId());pending.disabled=true;select.add(pending,1);
+    const pending=new Option(phoneAudio?.clientId?`This device · ${label}`:'This device · tap Listen to enable',phonePlayerId());pending.disabled=true;select.add(pending,1);
   }
   select.value=old;
 }
@@ -326,16 +327,16 @@ function row(item,index,kind) {
   const time=document.createElement('span');time.className='row-time';time.textContent=kind==='results'?String(item.media_type||'track').toUpperCase():(seconds(item)?fmt(seconds(item)):'--:--');el.append(time);
   const buttons=document.createElement('span');buttons.className='row-buttons';
   if(kind==='results'){
-    if(item.media_type==='artist'||item.media_type==='album'||item.media_type==='genre'){
+    if(['artist', 'album', 'genre', 'playlist'].includes(item.media_type)){
       const label=item.media_type==='artist'?'Show albums':item.media_type==='genre'?'Browse genre':'Show songs';
       const open=document.createElement('button');open.className='browse-button';open.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg>';open.setAttribute('aria-label',label);open.title=label;open.addEventListener('click',()=>browseItem(item));buttons.append(open);
     }
     if(item.media_type!=='artist'&&item.media_type!=='genre'){
       const add=document.createElement('button');add.textContent='+';add.setAttribute('aria-label','Add to queue');add.addEventListener('click',()=>playMedia(item,'add'));
-      if(item.media_type==='track'){el.addEventListener('click',event=>{if(!event.target.closest('button'))playMedia(item,'replace');});el.addEventListener('dblclick',()=>playMedia(item,'replace'));}
+      if(item.media_type==='track'){el.addEventListener('click',event=>{if(!event.target.closest('button'))playMedia(item,'replace');});}
       buttons.append(add);
     }
-    if(item.media_type==='artist'||item.media_type==='album'||item.media_type==='genre')el.addEventListener('click',event=>{if(!event.target.closest('button'))browseItem(item)});
+    if(['artist', 'album', 'genre', 'playlist'].includes(item.media_type))el.addEventListener('click',event=>{if(!event.target.closest('button'))browseItem(item)});
   }else{
     const first=firstMovableIndex(state.queue); const locked=index<first;
     for(const [text,shift] of [['↑',-1],['↓',1]]){const button=document.createElement('button');button.textContent=text;button.disabled=locked||index+shift<first||index+shift>=state.items.length;button.setAttribute('aria-label',`Move ${text==='↑'?'up':'down'}`);button.addEventListener('click',()=>moveItem(item,shift));buttons.append(button);}
@@ -379,6 +380,12 @@ async function search() { return listening.search(); }
 async function browseItem(item) { return listening.browse(item); }
 
 function showPage(id){document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===id));document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.page===id));if(id==='queuePage')refresh();}
+$('compactToggle').addEventListener('click',()=>{
+  const compact=document.body.classList.toggle('compact');
+  $('compactToggle').textContent=compact?'EXPAND':'COMPACT';
+  $('compactToggle').setAttribute('aria-pressed',String(compact));
+  localStorage.setItem('decksona.compact',String(compact));
+});
 document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>showPage(tab.dataset.page)));
 $('openQueue').addEventListener('click',()=>showPage('queuePage'));
 $('settingsOpen').addEventListener('click',()=>{if(state.base)$('serverUrl').value=state.base;$('token').required=!state.token;$('token').placeholder=state.token?'Saved on this device · leave blank to keep it':'Paste token';$('settingsDialog').showModal();});
@@ -402,6 +409,7 @@ window.installRadioLibrary({
     await ensureConnection();
     return request(commands[name], args);
   },
+  preset: station => listening.savePreset(station),
   play: station => playMedia(station, 'replace')
 });
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.filter;if(state.filters.has(type))state.filters.delete(type);else state.filters.add(type);button.setAttribute('aria-pressed',String(state.filters.has(type)));search();}));
@@ -418,6 +426,8 @@ $('volume').addEventListener('change',()=>act('volume',{player_id:state.playerId
 
 function init(){
   initSkins();$('hideOfflinePlayers').checked=hideOfflinePlayers;const base=localStorage.getItem('decksona.server')||'';const token=localStorage.getItem('decksona.token')||'';
+  const compact=localStorage.getItem('decksona.compact')==='true';
+  document.body.classList.toggle('compact',compact);$('compactToggle').textContent=compact?'EXPAND':'COMPACT';$('compactToggle').setAttribute('aria-pressed',String(compact));
   $('phoneSendspinUrl').value=localStorage.getItem('decksona.sendspinUrl')||'';
   if(localStorage.getItem('decksona.phoneAudio'))$('phoneAudioStatus').textContent='Tap Listen on this device to enable audio again. Safari requires a tap after reopening.';
   state.playerId=localStorage.getItem('decksona.playerId')||'';
@@ -425,8 +435,39 @@ function init(){
   else $('settingsDialog').showModal();
 }
 async function selectSessionPlayer(id){state.playerId=id;state.queue=null;state.items=[];state.player=null;renderPlayer();renderQueue();localStorage.setItem('decksona.playerId',id);await refresh();}
+function diagnoseWeb(input) {
+  const base = normalizeBase(input.serverUrl);
+  const token = input.token || (base === state.base ? state.token : '');
+  return new Promise(resolve => {
+    const socket = new WebSocket(socketUrl(base));
+    let reached = false, done = false;
+    function finish(auth) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      socket.close();
+      resolve({server: reached ? 'WebSocket connected' : 'Could not reach the server. Check the address and network.', token: auth});
+    }
+    const timer = setTimeout(() => finish(reached ? 'No authentication response' : 'Untested'), 8000);
+    socket.addEventListener('open', () => {
+      reached = true;
+      if (!token) { finish('Enter a token to test access.'); return; }
+      socket.send(JSON.stringify({message_id: 'diagnostics', command: 'auth', args: {token}}));
+    });
+    socket.addEventListener('message', event => {
+      let reply;
+      try { reply = JSON.parse(event.data); } catch { return; }
+      if (reply.message_id === 'diagnostics') finish(reply.error || 'error_code' in reply ? 'Access denied. Check the token.' : 'Accepted');
+    });
+    const disconnected = () => finish(reached ? 'Connection closed before authentication completed.' : 'Untested');
+    socket.addEventListener('error', disconnected);
+    socket.addEventListener('close', disconnected);
+  });
+}
 const sessions=window.createPlayerSession({state,command:(name,args)=>request(commands[name],args),select:selectSessionPlayer,refresh,notify:say,formatPlayerName:player=>player.player_id===phonePlayerId()?'This phone · Decksona':player.name,listPlayers:()=>window.DECKSONA_LOCAL_PLAYER.orderedPlayers(state.players,phoneClientId(),hideOfflinePlayers)});
 const listening=window.createListeningFeatures({state,command:(name,args)=>request(commands[name],args),refresh,selectPlayer:selectSessionPlayer,notify:say,filters:()=>state.filters,image:artworkFor,
+  diagnose: diagnoseWeb,
+  audioStatus: base => normalizeBase(base) === state.base ? $('phoneAudioStatus').textContent : 'Connect to this server to check device audio.',
   beforePlay:async()=>{if(state.playerId===phonePlayerId()){if(!phoneAudio?.clientId||!state.player?.available||state.player?.needs_setup)throw new Error('Tap Listen on this device first and complete player setup.');await phoneAudio.unlock();}}
 });
 $('queueList').addEventListener('decksona-render-queue',renderQueue);

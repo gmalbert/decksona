@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shine" x2=".7" y2="1"><stop stop-color="#f8fbff"/><stop offset=".4" stop-color="#8291b4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#98a8c6"/></linearGradient><radialGradient id="glow"><stop stop-color="#aa62cb" stop-opacity=".7"/><stop offset="1" stop-color="#713fc4" stop-opacity="0"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><defs>
+    <pattern id="radar-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 36V0H36" fill="none" stroke="#426d85" stroke-opacity=".56"/>
+    </pattern>
+    <linearGradient id="radar-sweep" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#83f2ba" stop-opacity="0"/><stop offset="1" stop-color="#83f2ba" stop-opacity=".40"/>
+    </linearGradient>
+    <linearGradient id="radar-echo">
+      <stop stop-color="#59d992" stop-opacity=".18"/><stop offset=".48" stop-color="#63d9aa" stop-opacity=".41"/>
+      <stop offset="1" stop-color="#6dda8c" stop-opacity=".62"/>
+    </linearGradient>
+  </defs>
+    <rect width="1000" height="650" fill="url(#radar-grid)"/>
+    <path d="M828 344L622 128a298 298 0 0 1 252-78Z" fill="url(#radar-sweep)"/>
+    <g transform="translate(828 344)" fill="none" stroke="#72b3a7" opacity=".65">
+      <circle r="62"/><circle r="118"/><circle r="175"/><circle r="232"/><circle r="288"/>
+      <path d="M-313 0H313M0-313V313M-222-222L222 222M-222 222L222-222" stroke-dasharray="4 7"/>
+      <circle r="3" fill="#a3e8c2"/>
+    </g>
+    <g stroke-linejoin="round">
+      <path d="M849 160l20-21 42 1 17 20 32 4 16 23-9 21-25 3-18 24-36-5-15-23-32-9Z" transform="translate(0 94)" fill="url(#radar-echo)" stroke="#4cbe85" stroke-width="2"/>
+      <path d="M627 495l23-19 34 2 17 15-8 20-25 8-16 20-31-6-12-25Z" fill="url(#radar-echo)" stroke="#4cbe85" stroke-width="2"/>
+      <path d="M886 174l21-9 17 12 23 3 4 18-21 12-30-7-16-12Z" transform="translate(0 94)" fill="#e2bd50" opacity=".68"/>
+      <path d="M907 180l19 6-2 13-17 2-9-12Z" transform="translate(0 94)" fill="#ff7669" opacity=".75"/>
+    </g>
+    <path d="M24 117V28H118M882 28H976V117M24 533v89h94m764 0h94v-89" stroke="#73acbd" fill="none" stroke-width="3"/>
+    <path d="M24 42h81m-81 566h81m790-566h81m-81 566h81" stroke="#78d7ab" stroke-width="3" stroke-dasharray="7 5" opacity=".72"/><rect width="1000" height="650" filter="url(#grain)" opacity=".09"/></svg>

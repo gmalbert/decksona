@@ -18,7 +18,7 @@
       <div class="header-actions"><button id="libraryToggle" class="top-button panel-toggle" aria-pressed="true">LIBRARY</button><button id="queueToggle" class="top-button panel-toggle" aria-pressed="true">QUEUE</button><button id="compactToggle" class="top-button" aria-pressed="false">COMPACT</button><button id="themesButton" class="top-button">SKINS</button><button id="settingsButton" class="top-button" aria-label="Connection settings">⚙ SETTINGS</button></div>
     </header>
 
-    <section class="deck" aria-label="Player controls"><button id="miniBack" class="mini-back" title="Return to previous player size" aria-label="Return to previous player size">↗</button>
+    <section class="deck" aria-label="Player controls"><button id="miniPin" type="button" aria-pressed="false" title="Keep mini player above other windows">Pin</button><button id="miniBack" class="mini-back" title="Expand to the previous player size" aria-label="Expand player">EXPAND</button>
       <div class="deck-top"><span class="section-label">NOW PLAYING</span><span id="connectionStatus" class="status">● OFFLINE</span></div>
       <div class="display-row">
         <div class="time-block"><span id="timeDisplay">00:00</span><small>ELAPSED</small></div>
@@ -71,6 +71,7 @@
         <small>Leave blank for your server’s local Sendspin port, 8927. Remote connections require a reachable Sendspin endpoint.</small>
       </details>
       <div id="settingsError" class="connect-error" role="alert" hidden></div>
+      <button type="button" id="diagnose">Test connection</button><div id="diagnostics" role="status"></div>
       <div class="dialog-actions"><button type="submit">CONNECT</button></div>
     </form>
   </dialog>
@@ -87,7 +88,7 @@
   </dialog>
   <dialog id="themesDialog" class="themes-dialog">
     <div class="dialog-title"><span>PLAYER SKINS <small id="themeCount"></small></span><button id="closeThemes" type="button" aria-label="Close skins">✕</button></div>
-    <p>Explore 21 crafted listening rooms and 36 classic skins. Your selection is saved for this computer.</p>
+    <p>Your selection is saved on this computer.</p>
     <details class="selected-theme-preview"><summary id="selectedThemeLabel">Enlarge selected preview</summary><img id="selectedThemePreview" alt="Selected player skin preview"></details>
     <div id="themeGrid" class="theme-grid"></div>
   </dialog>

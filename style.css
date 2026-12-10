@@ -76,3 +76,4 @@ html[data-pattern="circuit"] .deck::after,html[data-pattern="circuit"] .panel::a
 .radio-stations li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 9px;background:var(--skin-screen);border:1px solid var(--skin-border);overflow-wrap:anywhere}
 .radio-stations button{padding:5px 9px;color:var(--skin-accent);background:var(--skin-panel);border:1px solid var(--skin-border);font-size:10px}
 #radioError{color:#ffc1b2}
+.row .row-action{display:grid;place-items:center;align-self:center;flex:0 0 34px;width:34px;height:34px;padding:0;margin:0;line-height:1;font-size:17px;text-align:center}
