@@ -41,12 +41,6 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
   let providerGeneration = 0;
   const library = $('results').closest('.library-panel');
   library.classList.add('listening-library');
-  const nav = node('nav', null, 'listening-nav'); nav.setAttribute('aria-label', 'Library views');
-  for (const [title, kind] of [['Home','home'],['Albums','album'],['Artists','artist'],['Tracks','track'],['Playlists','playlist'],['Genres','genre'],['Discover','discover'],['Presets','presets']]) {
-    const b = button(title, () => { $('searchInput').value = ''; return open({kind}, false); }); b.dataset.view = kind; nav.append(b);
-  }
-  nav.append(button('Album shelves', showShelves), button('Speaker group', () => showSpeakerGroup()));
-  library.insertBefore(nav, $('searchForm'));
   const options = node('div', null, 'listening-options');
   const onlyLibrary = node('input'); onlyLibrary.type = 'checkbox'; onlyLibrary.id = 'libraryOnly';
   const provider = node('select'); provider.id = 'searchProvider'; provider.setAttribute('aria-label', 'Search provider'); option(provider, 'All providers', '');
@@ -180,7 +174,6 @@ window.createListeningFeatures = function ({ state, command, refresh, selectPlay
     if (view.kind === 'detail' && view.item.media_type === 'genre') {
       bar.append(button('Artists', () => open({...view, genreMode:'artists'}, false, true)), button('Albums', () => open({...view, genreMode:'albums'}, false, true)));
     }
-    nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.view === view.kind ? 'page' : 'false'));
     library.dataset.listeningView = view.kind;
     recents.hidden = view.kind !== 'search';
     onlyLibrary.parentElement.hidden = provider.hidden = view.kind !== 'search';

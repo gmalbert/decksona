@@ -1,8 +1,7 @@
 /* Shared additions inherit every listening room's colors. */
-.listening-nav,.listening-options,.listening-context,.recent-searches,.queue-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;flex:none;min-width:0}
-.listening-nav{border-bottom:1px solid var(--skin-border,var(--border));gap:4px}
-.listening-nav button,.listening-options button,.listening-context button,.recent-searches button,.queue-tools button,.music-card button,.preset-card button,#libraryMore,.listening-dialog button{border:1px solid var(--skin-border,var(--border));background:var(--skin-screen,var(--screen));color:var(--skin-accent,var(--accent));padding:6px 9px;min-height:30px;cursor:pointer;font:inherit;font-size:11px}
-.listening-nav button[aria-current="page"],#libraryGrid[aria-pressed="true"]{box-shadow:inset 0 -2px currentColor}
+.listening-options,.listening-context,.recent-searches,.queue-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;flex:none;min-width:0}
+.listening-options button,.listening-context button,.recent-searches button,.queue-tools button,.music-card button,.preset-card button,#libraryMore,.listening-dialog button{border:1px solid var(--skin-border,var(--border));background:var(--skin-screen,var(--screen));color:var(--skin-accent,var(--accent));padding:6px 9px;min-height:30px;cursor:pointer;font:inherit;font-size:11px}
+#libraryGrid[aria-pressed="true"]{box-shadow:inset 0 -2px currentColor}
 .listening-options select,.listening-dialog select,.listening-dialog input:not([type="checkbox"]){min-width:0;max-width:100%;background:var(--skin-screen,var(--screen));color:var(--skin-accent,var(--accent));border:1px solid var(--skin-border,var(--border));padding:7px}
 .listening-options select{flex:1;max-width:180px;font-size:11px}
 .listening-options label{display:flex;align-items:center;gap:4px;font-size:11px}
@@ -31,12 +30,9 @@
 .shell.mini .audio-quality,.shell.compact .audio-quality{display:none}
 .listening-dialog{padding:18px;width:min(480px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:var(--skin-panel,var(--panel));color:var(--skin-accent,var(--accent));border:1px solid var(--skin-border,var(--border))}
 .listening-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.listening-dialog h2{margin:0;font-size:18px;overflow-wrap:anywhere}.listening-dialog-content{display:flex;flex-direction:column;gap:10px}.listening-dialog-content>button{text-align:left;min-height:40px}.listening-dialog form{display:flex;flex-direction:column;gap:14px;padding:0}.listening-dialog label{display:flex;flex-direction:column;gap:6px;font-size:12px}
-@media(max-width:480px){.listening-nav{flex-wrap:nowrap;overflow:auto}.listening-nav button{flex:none;min-height:36px}.listening-options{gap:5px}.listening-options select{font-size:12px;max-width:125px}.listening-options label{font-size:10px}.listening-options input[type="checkbox"]{width:16px;height:16px}.music-card-actions button{min-height:36px;min-width:32px}.listening-dialog input:not([type="checkbox"]),.listening-dialog select{font-size:16px}.queue-tools button{font-size:10px;min-height:32px}.list-row.editable-queue-row .row-index,.list-row.editable-queue-row .row-time{display:none}.list-row.editable-queue-row{grid-template-columns:16px minmax(0,1fr) max-content 26px}.editable-queue-row .row-buttons button{width:30px!important;height:36px!important}.library-panel{min-height:460px}}
+@media(max-width:480px){.listening-options{gap:5px}.listening-options select{font-size:12px;max-width:125px}.listening-options label{font-size:10px}.listening-options input[type="checkbox"]{width:16px;height:16px}.music-card-actions button{min-height:36px;min-width:32px}.listening-dialog input:not([type="checkbox"]),.listening-dialog select{font-size:16px}.queue-tools button{font-size:10px;min-height:32px}.list-row.editable-queue-row .row-index,.list-row.editable-queue-row .row-time{display:none}.list-row.editable-queue-row{grid-template-columns:16px minmax(0,1fr) max-content 26px}.editable-queue-row .row-buttons button{width:30px!important;height:36px!important}.library-panel{min-height:460px}}
 .queue-editing .queue-reorder,.queue-editing .row-buttons,.queue-editing .queue-select,.queue-editing .queue-remove{pointer-events:none;opacity:.4}
 .listening-options [hidden],.recent-searches[hidden]{display:none!important}
-.listening-library:not([data-listening-view="search"]) .filters,.listening-library:not([data-listening-view="search"]) .search-filters{display:none}
-html[data-edition="desktop"] .listening-nav{flex-wrap:nowrap;overflow-x:auto;padding-block:5px;gap:4px}
-html[data-edition="desktop"] .listening-nav button{flex:none;min-height:26px;padding:4px 7px;font-size:10px}
 html[data-edition="desktop"] .listening-options{padding-block:4px}
 html[data-edition="desktop"] .listening-context{padding-block:4px}
 html[data-edition="desktop"] .shell:not(.compact):not(.mini) .workspace{min-height:330px}
